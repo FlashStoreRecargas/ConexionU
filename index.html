@@ -1,1225 +1,1067 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Conexión U | Plataforma Estudiantil y Panel Administrativo</title>
-    <style>
-        /* ==================== PALETA OFICIAL CONEXIÓN U ==================== */
-        :root {
-            --navy-950: #071936;
-            --navy-900: #0F2C59;
-            --navy-800: #173F7A;
-            --turquoise-600: #007791;
-            --turquoise-500: #0091AD;
-            --turquoise-400: #00B4D8;
-            --cyan-100: #E0F7FA;
-            --bg-page: #F1F5F9;
-            --surface: #FFFFFF;
-            --text-main: #0F172A;
-            --text-muted: #475569;
-            --border-light: #CBD5E1;
-            --success: #059669;
-            --danger: #E11D48;
-            --warning: #D97706;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg-page);
-            color: var(--text-main);
-            line-height: 1.5;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            padding-bottom: 78px;
-        }
-
-        @media (min-width: 768px) {
-            body {
-                padding-bottom: 28px;
-            }
-        }
-
-        /* ==================== VISTAS Y VISIBILIDAD ==================== */
-        .view-panel {
-            display: none;
-            animation: fadeSlide 0.22s ease-out;
-        }
-
-        .view-panel.is-active {
-            display: block;
-        }
-
-        .is-hidden {
-            display: none !important;
-        }
-
-        @keyframes fadeSlide {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .container {
-            width: 100%;
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 0 16px;
-        }
-
-        .brand-gradient {
-            background: linear-gradient(135deg, var(--navy-900) 0%, var(--turquoise-500) 65%, var(--turquoise-400) 100%);
-        }
-
-        /* ==================== HEADER Y NAVEGACIÓN ==================== */
-        .top-header {
-            position: sticky;
-            top: 0;
-            z-index: 40;
-            background: rgba(255, 255, 255, 0.97);
-            backdrop-filter: blur(8px);
-            border-bottom: 1px solid #E2E8F0;
-            box-shadow: 0 2px 10px rgba(15, 44, 89, 0.06);
-        }
-
-        .header-bar {
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 12px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .brand-trigger {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            text-align: left;
-        }
-
-        .brand-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 10px rgba(0, 145, 173, 0.28);
-            flex-shrink: 0;
-        }
-
-        .nav-desktop {
-            display: none;
-            align-items: center;
-            gap: 6px;
-            background: #E2E8F0;
-            padding: 5px;
-            border-radius: 14px;
-        }
-
-        @media (min-width: 768px) {
-            .nav-desktop {
-                display: flex;
-            }
-        }
-
-        .nav-btn {
-            border: none;
-            background: transparent;
-            padding: 8px 15px;
-            border-radius: 10px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            cursor: pointer;
-            transition: all 0.18s ease;
-        }
-
-        .nav-btn:hover {
-            color: var(--navy-900);
-            background: rgba(255, 255, 255, 0.65);
-        }
-
-        .nav-btn.is-active {
-            background: var(--navy-900);
-            color: #FFFFFF;
-            box-shadow: 0 3px 8px rgba(15, 44, 89, 0.25);
-        }
-
-        .nav-mobile {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            z-index: 40;
-            background: #FFFFFF;
-            border-top: 1px solid #CBD5E1;
-            display: flex;
-            justify-content: space-around;
-            padding: 6px 4px;
-            box-shadow: 0 -4px 12px rgba(15, 44, 89, 0.08);
-        }
-
-        @media (min-width: 768px) {
-            .nav-mobile {
-                display: none;
-            }
-        }
-
-        .mob-btn {
-            flex: 1;
-            border: none;
-            background: transparent;
-            padding: 6px 4px;
-            border-radius: 10px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            cursor: pointer;
-        }
-
-        .mob-btn.is-active {
-            background: var(--cyan-100);
-            color: var(--navy-900);
-            font-weight: 800;
-        }
-
-        /* ==================== BOTONES Y ELEMENTOS UI ==================== */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 11px 18px;
-            border-radius: 14px;
-            font-size: 0.88rem;
-            font-weight: 700;
-            border: none;
-            cursor: pointer;
-            transition: transform 0.12s ease, background-color 0.18s ease, box-shadow 0.18s ease;
-            user-select: none;
-        }
-
-        .btn:active {
-            transform: scale(0.97);
-        }
-
-        .btn-primary {
-            background: var(--navy-900);
-            color: #FFFFFF;
-            box-shadow: 0 4px 12px rgba(15, 44, 89, 0.2);
-        }
-
-        .btn-primary:hover {
-            background: var(--navy-800);
-        }
-
-        .btn-turquoise {
-            background: var(--turquoise-400);
-            color: var(--navy-950);
-            box-shadow: 0 4px 12px rgba(0, 180, 216, 0.3);
-        }
-
-        .btn-turquoise:hover {
-            background: #22D3EE;
-        }
-
-        .btn-white {
-            background: #FFFFFF;
-            color: var(--navy-900);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-        }
-
-        .btn-white:hover {
-            background: var(--cyan-100);
-        }
-
-        .btn-outline {
-            background: #FFFFFF;
-            color: var(--navy-900);
-            border: 1.5px solid #CBD5E1;
-        }
-
-        .btn-outline:hover {
-            background: #F8FAFC;
-            border-color: var(--navy-900);
-        }
-
-        .btn-admin {
-            background: var(--navy-950);
-            color: #7DD3FC;
-            border: 1.5px solid #0284C7;
-        }
-
-        .btn-admin:hover {
-            background: var(--navy-900);
-            color: #FFFFFF;
-        }
-
-        .btn-danger-soft {
-            background: #FFE4E6;
-            color: #9F1239;
-            border: 1px solid #FECDD3;
-        }
-
-        .btn-danger-soft:hover {
-            background: #FECDD3;
-        }
-
-        .btn-full {
-            width: 100%;
-        }
-
-        .card {
-            background: var(--surface);
-            border-radius: 20px;
-            padding: 22px;
-            border: 1px solid #E2E8F0;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 20px;
-        }
-
-        @media (min-width: 768px) {
-            .grid-2 {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        .grid-3 {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 18px;
-        }
-
-        @media (min-width: 768px) {
-            .grid-3 {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
-        /* ==================== FORMULARIOS ==================== */
-        .form-group {
-            margin-bottom: 14px;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: #334155;
-            margin-bottom: 6px;
-        }
-
-        .form-input {
-            width: 100%;
-            padding: 11px 14px;
-            border-radius: 12px;
-            border: 1.5px solid #CBD5E1;
-            font-size: 0.9rem;
-            color: var(--text-main);
-            background: #FFFFFF;
-            outline: none;
-        }
-
-        .form-input:focus {
-            border-color: var(--turquoise-500);
-            box-shadow: 0 0 0 3px rgba(0, 145, 173, 0.15);
-        }
-
-        /* Selector de Modo de Autenticación (3 Botones) */
-        .auth-mode-bar {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 8px;
-            background: #F1F5F9;
-            padding: 6px;
-            border-radius: 16px;
-            margin-bottom: 18px;
-        }
-
-        @media (min-width: 540px) {
-            .auth-mode-bar {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
-        .auth-mode-btn {
-            border: none;
-            background: transparent;
-            padding: 10px 8px;
-            border-radius: 12px;
-            font-size: 0.78rem;
-            font-weight: 800;
-            color: var(--text-muted);
-            cursor: pointer;
-            transition: all 0.18s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .auth-mode-btn:hover {
-            background: rgba(255, 255, 255, 0.7);
-            color: var(--navy-900);
-        }
-
-        .auth-mode-btn.is-active {
-            background: var(--navy-900);
-            color: #FFFFFF;
-            box-shadow: 0 3px 8px rgba(15, 44, 89, 0.25);
-        }
-
-        .auth-mode-btn.is-admin-tab.is-active {
-            background: var(--navy-950);
-            color: #38BDF8;
-            border: 1px solid #0284C7;
-        }
-
-        /* ==================== BADGES ==================== */
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 11px;
-            border-radius: 999px;
-            font-size: 0.72rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .badge-cyan { background: var(--cyan-100); color: var(--turquoise-600); }
-        .badge-green { background: #D1FAE5; color: #065F46; }
-        .badge-red { background: #FFE4E6; color: #9F1239; }
-        .badge-amber { background: #FEF3C7; color: #92400E; }
-        .badge-navy { background: var(--navy-900); color: #FFFFFF; }
-
-        /* ==================== VISOR ESCÁNER ==================== */
-        .scanner-box {
-            position: relative;
-            width: 100%;
-            max-width: 340px;
-            aspect-ratio: 1 / 1;
-            margin: 0 auto;
-            background: var(--navy-950);
-            border-radius: 20px;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 3px solid var(--navy-900);
-        }
-
-        .scanner-reticle {
-            position: absolute;
-            inset: 26px;
-            border: 2px solid rgba(0, 180, 216, 0.8);
-            border-radius: 16px;
-            pointer-events: none;
-        }
-
-        .scanner-beam {
-            position: absolute;
-            left: 6%;
-            right: 6%;
-            height: 3px;
-            background: #00B4D8;
-            box-shadow: 0 0 12px #00B4D8;
-            animation: beamScan 2.2s infinite ease-in-out;
-        }
-
-        @keyframes beamScan {
-            0% { top: 8%; }
-            50% { top: 88%; }
-            100% { top: 8%; }
-        }
-
-        /* ==================== PANEL ADMINISTRADOR ==================== */
-        .qr-grid-30 {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 6px;
-        }
-
-        @media (min-width: 640px) {
-            .qr-grid-30 {
-                grid-template-columns: repeat(10, 1fr);
-            }
-        }
-
-        .qr-slot-btn {
-            padding: 8px 4px;
-            border-radius: 10px;
-            font-family: monospace;
-            font-size: 0.82rem;
-            font-weight: 800;
-            border: 1.5px solid transparent;
-            cursor: pointer;
-            transition: transform 0.12s ease;
-        }
-
-        .qr-slot-btn:hover {
-            transform: translateY(-1px);
-        }
-
-        .qr-slot-free {
-            background: #ECFDF5;
-            color: #065F46;
-            border-color: #A7F3D0;
-        }
-
-        .qr-slot-used {
-            background: #FFE4E6;
-            color: #9F1239;
-            border-color: #FECDD3;
-        }
-
-        .qr-slot-selected {
-            outline: 3px solid var(--turquoise-400);
-            transform: scale(1.06);
-        }
-
-        .qr-canvas-card {
-            background: #FFFFFF;
-            padding: 14px;
-            border-radius: 18px;
-            border: 2px solid #CBD5E1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 6px 18px rgba(15, 44, 89, 0.08);
-        }
-
-        /* ==================== MODAL Y TOAST ==================== */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 50;
-            background: rgba(7, 25, 54, 0.8);
-            backdrop-filter: blur(4px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
-
-        .modal-card {
-            background: #FFFFFF;
-            border-radius: 24px;
-            max-width: 440px;
-            width: 100%;
-            padding: 28px 24px;
-            text-align: center;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-            animation: fadeSlide 0.2s ease-out;
-        }
-
-        .toast-banner {
-            position: fixed;
-            top: 76px;
-            right: 16px;
-            z-index: 60;
-            background: var(--navy-900);
-            color: #FFFFFF;
-            padding: 12px 18px;
-            border-radius: 14px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            border: 1.5px solid var(--turquoise-400);
-            box-shadow: 0 10px 25px rgba(15, 44, 89, 0.35);
-            max-width: 350px;
-        }
-
-        .table-scroll {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        table.cu-table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            font-size: 0.85rem;
-        }
-
-        table.cu-table th {
-            background: #F8FAFC;
-            color: #475569;
-            font-size: 0.72rem;
-            text-transform: uppercase;
-            padding: 11px 14px;
-            border-bottom: 1px solid #E2E8F0;
-        }
-
-        table.cu-table td {
-            padding: 11px 14px;
-            border-bottom: 1px solid #F1F5F9;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conexión U | Plataforma Estudiantil &amp; QR</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --navy: #0f2c59;
+      --navy-dark: #091d3c;
+      --turquoise: #0091ad;
+      --turquoise-bright: #00b4d8;
+      --bg: #f3f7fb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbe6f0;
+      --success: #0d9488;
+      --danger: #dc2626;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 44, 89, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      padding-bottom: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+    }
+
+    .brand-title {
+      display: block;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--navy);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--turquoise);
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: #e6f4f8;
+      color: var(--navy);
+    }
+
+    .nav-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .main-content {
+      padding-top: 24px;
+      padding-bottom: 48px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy) 0%, #163d7a 60%, var(--turquoise) 100%);
+      color: #ffffff;
+      padding: 36px 32px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
+    }
+
+    .hero-card h1 {
+      font-size: 2rem;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .text-turquoise {
+      color: #67e8f9;
+    }
+
+    .hero-desc {
+      max-width: 680px;
+      font-size: 1.02rem;
+      opacity: 0.95;
+      margin-bottom: 22px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      background: var(--turquoise);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #007a92;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn-dark {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1.5px solid var(--navy);
+    }
+
+    .btn-outline:hover {
+      background: #eef4fb;
+    }
+
+    .btn-full {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card.highlight {
+      border-color: var(--turquoise);
+      background: linear-gradient(180deg, #ffffff 0%, #f0faff 100%);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 4px 0;
+    }
+
+    .stat-foot {
+      font-size: 0.8rem;
+      color: var(--turquoise);
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dcfce7;
+      color: #166534;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .live-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .data-table th {
+      background: var(--navy);
+      color: #ffffff;
+      text-align: left;
+      padding: 11px 14px;
+    }
+
+    .data-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px !important;
+    }
+
+    .attempts-pill {
+      background: #e0f2fe;
+      color: var(--navy);
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 36px 16px;
+      background: #f8fafc;
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    .empty-box h3 {
+      margin-bottom: 8px;
+      color: var(--navy);
+    }
+
+    .empty-box p {
+      max-width: 460px;
+      margin: 0 auto 18px;
+      color: var(--muted);
+    }
+
+    .camera-box {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: 300px;
+      margin: 0 auto 16px;
+      background: #0f172a;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qrVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scan-frame {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border: 3px solid var(--turquoise-bright);
+      border-radius: 16px;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.45);
+      pointer-events: none;
+    }
+
+    .camera-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      text-align: center;
+      color: #ffffff;
+      font-size: 0.82rem;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .scanner-controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .scan-result {
+      padding: 18px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .scan-result.win {
+      background: #dcfce7;
+      border: 1.5px solid #16a34a;
+      color: #14532d;
+    }
+
+    .scan-result.try-again {
+      background: #fef3c7;
+      border: 1.5px solid #d97706;
+      color: #78350f;
+    }
+
+    .scan-result.error {
+      background: #fee2e2;
+      border: 1.5px solid #dc2626;
+      color: #7f1d1d;
+    }
+
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .course-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: #f8fbff;
+    }
+
+    .course-tag {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--navy);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .course-item h3 {
+      font-size: 1.05rem;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .auth-box {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .auth-tabs {
+      display: flex;
+      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 20px;
+      gap: 6px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 10px 6px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+
+    .auth-tab.active {
+      color: var(--navy);
+      border-bottom-color: var(--turquoise);
+    }
+
+    .auth-form h3 {
+      color: var(--navy);
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .form-group input,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+    }
+
+    .form-group input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--turquoise);
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .alert-warning {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+
+    .alert-danger {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #ef4444;
+    }
+
+    .alert-success {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #22c55e;
+    }
+
+    .profile-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .badge-role {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--navy);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .admin-badge {
+      background: #0f172a;
+      color: #38bdf8;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .p-stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    .p-stat span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .p-stat strong {
+      font-size: 1.2rem;
+      color: var(--navy);
+    }
+
+    .winner-card {
+      background: linear-gradient(135deg, #ecfdf5 0%, #cffafe 100%);
+      border: 1.5px solid var(--success);
+      padding: 18px;
+      border-radius: 12px;
+      color: #064e3b;
+    }
+
+    .admin-top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .raffle-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .qr-gen-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0 18px;
+    }
+
+    .qr-gen-controls select {
+      max-width: 280px;
+    }
+
+    .qr-preview-area {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 18px;
+      border-radius: 12px;
+      flex-wrap: wrap;
+    }
+
+    #qrcodeCanvas {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .qr-code-label {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .qr-status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .qr-chip {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .qr-chip.free {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    .qr-chip.used {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    @media (max-width: 640px) {
+      .hero-card h1 {
+        font-size: 1.55rem;
+      }
+    }
+  </style>
 </head>
 <body>
-
-    <!-- ==================== HEADER PRINCIPAL ==================== -->
-    <header class="top-header">
-        <div class="header-bar">
-            <button type="button" class="brand-trigger" data-nav="inicio">
-                <div class="brand-icon brand-gradient">
-                    <svg viewBox="0 0 64 64" fill="none" width="28" height="28">
-                        <rect x="6" y="6" width="18" height="18" rx="4" stroke="white" stroke-width="4"/>
-                        <rect x="12" y="12" width="6" height="6" rx="1.5" fill="white"/>
-                        <rect x="40" y="6" width="18" height="18" rx="4" stroke="white" stroke-width="4"/>
-                        <rect x="46" y="12" width="6" height="6" rx="1.5" fill="#48CAE4"/>
-                        <rect x="6" y="40" width="18" height="18" rx="4" stroke="white" stroke-width="4"/>
-                        <rect x="12" y="46" width="6" height="6" rx="1.5" fill="white"/>
-                        <circle cx="43" cy="43" r="14" stroke="#48CAE4" stroke-width="3.5" fill="#0F2C59" fill-opacity="0.5"/>
-                        <polygon points="43,32 47,43 43,41 39,43" fill="#48CAE4"/>
-                        <polygon points="43,54 47,43 43,45 39,43" fill="white"/>
-                    </svg>
-                </div>
-                <div>
-                    <div style="font-weight: 900; font-size: 1.15rem; color: #0F2C59; letter-spacing: -0.02em;">
-                        CONEXIÓN <span style="color: #0091AD;">U</span>
-                    </div>
-                    <div style="font-size: 0.7rem; color: #64748B; font-weight: 600;">Tu vida universitaria conectada</div>
-                </div>
-            </button>
-
-            <!-- Navegación Desktop -->
-            <nav class="nav-desktop" aria-label="Navegación principal">
-                <button type="button" class="nav-btn is-active" data-nav="inicio">Inicio</button>
-                <button type="button" class="nav-btn" data-nav="escaner">Escanear QR</button>
-                <button type="button" class="nav-btn" data-nav="cuenta">Mi Cuenta</button>
-                <button type="button" class="nav-btn" data-nav="talleres">Talleres</button>
-                <button type="button" id="nav-admin-desktop" class="nav-btn is-hidden" data-nav="admin" style="color: #007791;">Panel Admin</button>
-            </nav>
-
-            <!-- Píldora de Sesión Activa -->
-            <button type="button" id="header-session-pill" class="btn btn-outline" data-nav="cuenta" style="padding: 7px 14px; font-size: 0.78rem; border-radius: 999px;">
-                <span id="header-dot" style="width: 9px; height: 9px; border-radius: 50%; background: #F59E0B; display: inline-block;"></span>
-                <span id="header-pill-text">Iniciar Sesión</span>
-            </button>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" data-nav="inicio">
+        <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cuGrad" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0F2C59" />
+              <stop offset="100%" stop-color="#00B4D8" />
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#cuGrad)" />
+          <rect x="14" y="14" width="14" height="14" rx="3" stroke="#FFFFFF" stroke-width="3" />
+          <rect x="36" y="14" width="14" height="14" rx="3" stroke="#FFFFFF" stroke-width="3" />
+          <rect x="14" y="36" width="14" height="14" rx="3" stroke="#FFFFFF" stroke-width="3" />
+          <polygon points="43,33 48,48 33,43 40,40" fill="#FFFFFF" />
+        </svg>
+        <div>
+          <span class="brand-title">CONEXIÓN U</span>
+          <span class="brand-sub">Tu vida universitaria conectada</span>
         </div>
-    </header>
+      </div>
 
-    <!-- ==================== CONTENIDO DE VISTAS ==================== -->
-    <main class="container" style="padding-top: 22px; flex-grow: 1;">
+      <nav class="nav-links" id="mainNav">
+        <button class="nav-btn active" data-nav="inicio">Inicio &amp; Radar</button>
+        <button class="nav-btn" data-nav="escaner">Escanear QR</button>
+        <button class="nav-btn" data-nav="talleres">Talleres &amp; Beca</button>
+        <button class="nav-btn" data-nav="cuenta" id="navCuentaBtn">Mi Cuenta</button>
+      </nav>
+    </div>
+  </header>
 
-        <!-- ============================================================
-             1. VISTA INICIO
-        ============================================================ -->
-        <section id="panel-inicio" class="view-panel is-active">
-            <div class="brand-gradient" style="border-radius: 24px; padding: 28px 24px; color: #FFFFFF; margin-bottom: 24px; box-shadow: 0 12px 30px rgba(15, 44, 89, 0.2);">
-                <div class="grid-2" style="align-items: center;">
-                    <div>
-                        <span class="badge" style="background: rgba(255,255,255,0.18); color: #E0F7FA; margin-bottom: 14px;">
-                            100 QR Ocultos • 30 Verdaderos • 1 Beca del 50%
-                        </span>
-                        <h1 style="font-size: 1.85rem; font-weight: 900; line-height: 1.2; margin-bottom: 12px;">
-                            Escanea 1 de los 30 QR verdaderos y participa por <span style="color: #7DD3FC;">1 Beca del 50%</span>
-                        </h1>
-                        <p style="font-size: 0.92rem; color: #E2E8F0; margin-bottom: 20px;">
-                            Crea tu cuenta estudiantil, utiliza tus <strong>3 oportunidades</strong> para escanear los códigos QR ubicados en la institución y clasifica al sorteo de <strong>una beca del 50%</strong> en nuestros talleres prácticos.
-                        </p>
-                        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                            <button type="button" class="btn btn-white" data-nav="escaner">
-                                Escanear Código QR
-                            </button>
-                            <button type="button" class="btn" style="background: rgba(7,25,54,0.58); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.28);" data-nav="cuenta">
-                                Iniciar Sesión / Registrarse
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Radar en Tiempo Real -->
-                    <div style="background: rgba(7, 25, 54, 0.56); border: 1px solid rgba(255,255,255,0.18); border-radius: 20px; padding: 20px; text-align: center;">
-                        <div style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: #7DD3FC; letter-spacing: 0.06em;">
-                            Cupos Clasificatorios Disponibles
-                        </div>
-                        <div style="margin: 12px 0;">
-                            <span id="hero-free-slots" style="font-size: 3rem; font-weight: 900; color: #38BDF8; line-height: 1;">30</span>
-                            <span style="font-size: 1.1rem; font-weight: 700; color: #CBD5E1;"> / 30 QR verdaderos</span>
-                        </div>
-                        <p style="font-size: 0.8rem; color: #CBD5E1; margin-bottom: 14px;">
-                            Cada QR verdadero es único e irrepetible. Una vez canjeado por un estudiante, queda invalidado en todo el sistema.
-                        </p>
-                        <div style="width: 100%; height: 10px; background: rgba(255,255,255,0.15); border-radius: 999px; overflow: hidden;">
-                            <div id="hero-slots-bar" style="width: 0%; height: 100%; background: #38BDF8; transition: width 0.4s ease;"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <h2 style="font-size: 1.3rem; font-weight: 800; color: #0F2C59; margin-bottom: 14px;">Reglas de Participación</h2>
-            <div class="grid-3">
-                <div class="card">
-                    <span class="badge badge-navy" style="margin-bottom: 10px;">Regla 1</span>
-                    <h3 style="font-size: 1.02rem; font-weight: 800; color: #0F2C59; margin-bottom: 6px;">Registro con Sesión Persistente</h3>
-                    <p style="font-size: 0.85rem; color: #475569;">
-                        Tus credenciales quedan guardadas para que puedas volver a ingresar en cualquier momento y revisar tus intentos o tu ticket.
-                    </p>
-                </div>
-                <div class="card">
-                    <span class="badge badge-cyan" style="margin-bottom: 10px;">Regla 2</span>
-                    <h3 style="font-size: 1.02rem; font-weight: 800; color: #0F2C59; margin-bottom: 6px;">3 Oportunidades Máximo</h3>
-                    <p style="font-size: 0.85rem; color: #475569;">
-                        Hay <strong>70 QR de "Sigue intentándolo"</strong> (sin premio) y <strong>30 QR verdaderos</strong>. Cada estudiante tiene máximo 3 intentos.
-                    </p>
-                </div>
-                <div class="card">
-                    <span class="badge badge-green" style="margin-bottom: 10px;">Regla 3</span>
-                    <h3 style="font-size: 1.02rem; font-weight: 800; color: #0F2C59; margin-bottom: 6px;">Escaneo Directo por Cámara</h3>
-                    <p style="font-size: 0.85rem; color: #475569;">
-                        Los códigos solo se validan escaneando el QR físico con la cámara. Si ganas, tu escáner se bloquea automáticamente.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============================================================
-             2. VISTA ESCÁNER QR (SOLO CÁMARA, SIN CAMPO MANUAL)
-        ============================================================ -->
-        <section id="panel-escaner" class="view-panel">
-            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px;">
-                <div>
-                    <span class="badge badge-cyan" style="margin-bottom: 4px;">Validación Óptica Oficial</span>
-                    <h2 style="font-size: 1.5rem; font-weight: 900; color: #0F2C59;">Escáner de Códigos QR</h2>
-                </div>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <span class="badge badge-navy" id="scanner-attempts-badge">Intentos: Inicia sesión</span>
-                    <span class="badge badge-green" id="scanner-slots-badge">Cupos: 30 / 30</span>
-                </div>
-            </div>
-
-            <!-- Alerta si no ha iniciado sesión -->
-            <div id="scanner-guest-banner" class="card" style="background: #FFFBEB; border-color: #FDE68A; margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
-                <p style="font-size: 0.88rem; color: #92400E;">
-                    <strong>Inicia sesión primero:</strong> Necesitas una cuenta estudiantil activa para usar tus 3 oportunidades de escaneo.
-                </p>
-                <button type="button" class="btn btn-primary" style="padding: 9px 16px; font-size: 0.8rem;" data-nav="cuenta">
-                    Ir a Mi Cuenta
-                </button>
-            </div>
-
-            <!-- Panel de Bloqueo (Cuando ya ganó o llegó a 0/3 intentos) -->
-            <div id="scanner-blocked-card" class="card is-hidden" style="text-align: center; padding: 34px 20px; border-width: 2px;">
-                <span id="blocked-badge" class="badge badge-navy" style="margin-bottom: 10px;">Escáner Bloqueado</span>
-                <h3 id="blocked-title" style="font-size: 1.4rem; font-weight: 900; color: #0F2C59; margin-bottom: 8px;">---</h3>
-                <p id="blocked-desc" style="font-size: 0.9rem; color: #475569; max-width: 520px; margin: 0 auto 20px;">---</p>
-                <button type="button" class="btn btn-primary" data-nav="cuenta">Ver Mi Credencial Digital</button>
-            </div>
-
-            <!-- Escáner Óptico Activo -->
-            <div id="scanner-active-area" class="card" style="max-width: 560px; margin: 0 auto;">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px;">
-                    <div>
-                        <h3 style="font-size: 1.08rem; font-weight: 800; color: #0F2C59;">Cámara Lectora de QR</h3>
-                        <p style="font-size: 0.78rem; color: #64748B;">Enfoca el código QR generado desde el Panel Administrador.</p>
-                    </div>
-                    <button type="button" id="btn-camera-switch" class="btn btn-primary" style="padding: 9px 16px; font-size: 0.8rem;" data-action="toggle-camera">
-                        Activar Cámara
-                    </button>
-                </div>
-
-                <div class="scanner-box">
-                    <video id="camera-video" class="is-hidden" style="width: 100%; height: 100%; object-fit: cover;" playsinline></video>
-                    <div id="camera-placeholder" style="text-align: center; padding: 24px; color: #FFFFFF;">
-                        <div style="font-size: 2.3rem; margin-bottom: 8px;">📷</div>
-                        <p style="font-size: 0.9rem; font-weight: 800;">Escaneo Exclusivo por Cámara</p>
-                        <p id="camera-status-text" style="font-size: 0.78rem; color: #94A3B8; margin-top: 6px;">
-                            Presiona "Activar Cámara" y apunta al código QR físico o impreso para validarlo en el sistema.
-                        </p>
-                    </div>
-                    <div class="scanner-reticle">
-                        <div class="scanner-beam"></div>
-                    </div>
-                </div>
-
-                <div style="margin-top: 16px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 14px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px;">
-                    <span style="font-size: 1.1rem;">🔒</span>
-                    <p style="font-size: 0.8rem; color: #475569;">
-                        <strong>Seguridad Anti-Trampas:</strong> No se permite escribir códigos manualmente. Solo los códigos QR generados por los administradores de Conexión U son válidos al escanearse.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============================================================
-             3. VISTA MI CUENTA (LOGIN / REGISTRO / BOTÓN PANEL ADMIN)
-        ============================================================ -->
-        <section id="panel-cuenta" class="view-panel">
-            <div style="margin-bottom: 18px;">
-                <span class="badge badge-cyan" style="margin-bottom: 4px;">Acceso Estudiantil y Administrativo</span>
-                <h2 style="font-size: 1.5rem; font-weight: 900; color: #0F2C59;">Mi Cuenta y Control de Acceso</h2>
-            </div>
-
-            <!-- VISTA SIN SESIÓN ACTIVA -->
-            <div id="auth-guest-wrapper" class="grid-2">
-                <div class="card">
-                    <!-- BARRA DE 3 BOTONES: INICIAR SESIÓN | REGISTRARSE | PANEL ADMINISTRADOR -->
-                    <div class="auth-mode-bar">
-                        <button type="button" id="tab-auth-login" class="auth-mode-btn is-active" data-authmode="login">
-                            Iniciar Sesión
-                        </button>
-                        <button type="button" id="tab-auth-register" class="auth-mode-btn" data-authmode="register">
-                            Registrarse
-                        </button>
-                        <button type="button" id="tab-auth-admin" class="auth-mode-btn is-admin-tab" data-authmode="admin">
-                            🛡️ Panel Admin
-                        </button>
-                    </div>
-
-                    <!-- FORMULARIO 1: INICIAR SESIÓN ESTUDIANTE -->
-                    <form id="form-student-login">
-                        <h3 style="font-size: 1.15rem; font-weight: 800; color: #0F2C59; margin-bottom: 4px;">Acceso de Estudiantes</h3>
-                        <p style="font-size: 0.82rem; color: #64748B; margin-bottom: 16px;">Ingresa con tu correo o cédula para conservar tus 3 oportunidades y tu ticket.</p>
-
-                        <div class="form-group">
-                            <label class="form-label" for="inp-login-user">Correo Electrónico o Cédula *</label>
-                            <input type="text" id="inp-login-user" class="form-input" required placeholder="Ej: estudiante@iuta.edu o V-30.123.456">
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label" for="inp-login-pass">Contraseña *</label>
-                            <input type="password" id="inp-login-pass" class="form-input" required placeholder="••••••••">
-                        </div>
-
-                        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 6px;">
-                            Entrar a Mi Cuenta Estudiantil
-                        </button>
-                    </form>
-
-                    <!-- FORMULARIO 2: REGISTRARSE ESTUDIANTE -->
-                    <form id="form-student-register" class="is-hidden">
-                        <h3 style="font-size: 1.15rem; font-weight: 800; color: #0F2C59; margin-bottom: 4px;">Crear Cuenta Estudiantil</h3>
-                        <p style="font-size: 0.82rem; color: #64748B; margin-bottom: 16px;">Tus credenciales se guardarán en el sistema con <strong>3 oportunidades</strong> iniciales.</p>
-
-                        <div class="form-group">
-                            <label class="form-label" for="inp-reg-name">Nombre y Apellido *</label>
-                            <input type="text" id="inp-reg-name" class="form-input" required placeholder="Ej: Ana Gabriela Vargas">
-                        </div>
-
-                        <div class="grid-2" style="gap: 12px;">
-                            <div class="form-group">
-                                <label class="form-label" for="inp-reg-cedula">Cédula *</label>
-                                <input type="text" id="inp-reg-cedula" class="form-input" required placeholder="Ej: V-30.456.789">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label" for="inp-reg-career">Carrera *</label>
-                                <select id="inp-reg-career" class="form-input" required>
-                                    <option value="">Selecciona...</option>
-                                    <option value="Administración">Administración</option>
-                                    <option value="Informática">Informática</option>
-                                    <option value="Contaduría">Contaduría</option>
-                                    <option value="Mercadeo">Mercadeo</option>
-                                    <option value="Logística Industrial">Logística Industrial</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="grid-2" style="gap: 12px;">
-                            <div class="form-group">
-                                <label class="form-label" for="inp-reg-email">Correo Electrónico *</label>
-                                <input type="email" id="inp-reg-email" class="form-input" required placeholder="correo@ejemplo.com">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label" for="inp-reg-pass">Contraseña *</label>
-                                <input type="password" id="inp-reg-pass" class="form-input" required minlength="4" placeholder="Mínimo 4 caracteres">
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 6px;">
-                            Registrarme y Activar 3 Intentos
-                        </button>
-                    </form>
-
-                    <!-- FORMULARIO 3: PANEL DE ADMINISTRADOR -->
-                    <form id="form-admin-login" class="is-hidden">
-                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                            <span class="badge badge-navy">Acceso Restringido</span>
-                        </div>
-                        <h3 style="font-size: 1.15rem; font-weight: 800; color: #0F2C59; margin-bottom: 4px;">Ingreso al Panel de Administrador</h3>
-                        <p style="font-size: 0.82rem; color: #64748B; margin-bottom: 14px;">
-                            Exclusivo para el equipo organizador de <strong>Conexión U</strong>. Desde aquí se generan los códigos QR validables, se audita el inventario y se ejecuta el sorteo.
-                        </p>
-
-                        <div class="form-group">
-                            <label class="form-label" for="inp-admin-user">Usuario / Correo Administrador *</label>
-                            <input type="text" id="inp-admin-user" class="form-input" required autocomplete="off" placeholder="Ingresa tu usuario autorizado">
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label" for="inp-admin-pass">Clave Maestra *</label>
-                            <input type="password" id="inp-admin-pass" class="form-input" required autocomplete="off" placeholder="••••••••••••">
-                        </div>
-
-                        <button type="submit" class="btn btn-admin btn-full" style="margin-top: 6px;">
-                            Ingresar al Panel Administrador
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Columna Derecha: Cuentas Guardadas -->
-                <div class="card" style="background: #0F2C59; color: #FFFFFF;">
-                    <span class="badge" style="background: rgba(0,180,216,0.22); color: #7DD3FC; margin-bottom: 10px;">Sesiones Persistentes</span>
-                    <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 8px;">Cuentas estudiantiles guardadas</h3>
-                    <p style="font-size: 0.83rem; color: #CBD5E1; margin-bottom: 16px;">
-                        Las cuentas creadas se conservan en este navegador. Cada estudiante tiene su propio contador de 3 intentos y estado de clasificación.
-                    </p>
-                    <div id="saved-accounts-container" style="display: flex; flex-direction: column; gap: 8px;">
-                        <!-- Renderizado dinámico -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- VISTA CON SESIÓN ACTIVA DE ESTUDIANTE -->
-            <div id="auth-student-logged" class="grid-2 is-hidden">
-                <div class="brand-gradient" style="border-radius: 22px; padding: 24px; color: #FFFFFF; box-shadow: 0 12px 28px rgba(15, 44, 89, 0.25);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 14px; margin-bottom: 16px;">
-                        <span style="font-weight: 900; letter-spacing: 0.04em;">CONEXIÓN U • CREDENCIAL</span>
-                        <span id="cred-badge" class="badge badge-green">Activo</span>
-                    </div>
-
-                    <div style="margin-bottom: 16px;">
-                        <div style="font-size: 0.72rem; text-transform: uppercase; color: #BAE6FD;">Estudiante</div>
-                        <div id="cred-fullname" style="font-size: 1.45rem; font-weight: 900;">---</div>
-                        <div id="cred-mail" style="font-size: 0.82rem; color: #E2E8F0;">---</div>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: rgba(7,25,54,0.42); padding: 12px; border-radius: 14px; margin-bottom: 16px;">
-                        <div>
-                            <div style="font-size: 0.7rem; color: #BAE6FD;">Cédula</div>
-                            <div id="cred-ci" style="font-weight: 700; font-family: monospace;">---</div>
-                        </div>
-                        <div>
-                            <div style="font-size: 0.7rem; color: #BAE6FD;">Carrera</div>
-                            <div id="cred-carrera" style="font-weight: 700;">---</div>
-                        </div>
-                    </div>
-
-                    <div style="background: rgba(255,255,255,0.12); padding: 14px; border-radius: 14px; margin-bottom: 16px;">
-                        <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px;">
-                            <span>Oportunidades Restantes</span>
-                            <span id="cred-tries-text" style="color: #7DD3FC;">3 / 3</span>
-                        </div>
-                        <div id="cred-tries-bars" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;"></div>
-                    </div>
-
-                    <div id="cred-finalist-card" class="is-hidden" style="background: #071936; border: 1.5px solid #38BDF8; padding: 14px; border-radius: 14px; margin-bottom: 16px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                            <span style="font-size: 0.76rem; font-weight: 800; color: #38BDF8;">FINALISTA CLASIFICADO</span>
-                            <span id="cred-ticket-id" class="badge badge-cyan" style="font-family: monospace;">#CU-00</span>
-                        </div>
-                        <p style="font-size: 0.78rem; color: #E2E8F0;">
-                            Participas por <strong>1 Beca del 50%</strong>. Tu escáner ha sido bloqueado tras clasificar.
-                        </p>
-                    </div>
-
-                    <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;">
-                        <button type="button" class="btn btn-white" style="padding: 9px 16px; font-size: 0.8rem;" data-nav="escaner">
-                            Ir al Escáner QR
-                        </button>
-                        <button type="button" class="btn btn-danger-soft" style="padding: 9px 16px; font-size: 0.8rem;" data-action="logout">
-                            Cerrar Sesión
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Historial de Escaneos -->
-                <div class="card">
-                    <h3 style="font-size: 1.05rem; font-weight: 800; color: #0F2C59; margin-bottom: 4px;">Historial de Escaneos</h3>
-                    <p style="font-size: 0.78rem; color: #64748B; margin-bottom: 14px;">Registro oficial de oportunidades usadas en esta cuenta.</p>
-                    <div id="cred-scan-history" style="display: flex; flex-direction: column; gap: 10px;"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============================================================
-             4. VISTA TALLERES
-        ============================================================ -->
-        <section id="panel-talleres" class="view-panel">
-            <div style="margin-bottom: 18px;">
-                <span class="badge badge-cyan" style="margin-bottom: 4px;">Formación Práctica • Equipo Conexión U</span>
-                <h2 style="font-size: 1.5rem; font-weight: 900; color: #0F2C59;">Talleres Aplicables a la Beca del 50%</h2>
-                <p style="font-size: 0.86rem; color: #475569; margin-top: 4px;">
-                    El ganador entre los 30 estudiantes clasificados recibirá una <strong>beca del 50% de descuento</strong> aplicable a cualquiera de estos talleres dictados por el equipo.
-                </p>
-            </div>
-
-            <div class="grid-2">
-                <div class="card">
-                    <span class="badge badge-cyan" style="margin-bottom: 8px;">12 Horas • Práctico</span>
-                    <h3 style="font-size: 1.1rem; font-weight: 800; color: #0F2C59; margin-bottom: 6px;">Diseño Gráfico y Branding Digital con Canva</h3>
-                    <p style="font-size: 0.84rem; color: #475569; margin-bottom: 14px;">Identidad visual, paletas cromáticas, piezas publicitarias y presentaciones de alto impacto.</p>
-                    <div style="font-size: 0.85rem; font-weight: 800; color: #007791;">Con Beca 50%: $5 (Regular: $10)</div>
-                </div>
-                <div class="card">
-                    <span class="badge badge-cyan" style="margin-bottom: 8px;">16 Horas • Laboratorio</span>
-                    <h3 style="font-size: 1.1rem; font-weight: 800; color: #0F2C59; margin-bottom: 6px;">Desarrollo Web Moderno y Códigos QR</h3>
-                    <p style="font-size: 0.84rem; color: #475569; margin-bottom: 14px;">Creación de sitios web interactivos con HTML, CSS, JavaScript e integración con códigos QR.</p>
-                    <div style="font-size: 0.85rem; font-weight: 800; color: #007791;">Con Beca 50%: $7.50 (Regular: $15)</div>
-                </div>
-                <div class="card">
-                    <span class="badge badge-cyan" style="margin-bottom: 8px;">10 Horas • Taller Express</span>
-                    <h3 style="font-size: 1.1rem; font-weight: 800; color: #0F2C59; margin-bottom: 6px;">Excel Aplicado a Gestión y Administración</h3>
-                    <p style="font-size: 0.84rem; color: #475569; margin-bottom: 14px;">Tablas dinámicas, fórmulas de análisis y control de inventarios para la gestión profesional.</p>
-                    <div style="font-size: 0.85rem; font-weight: 800; color: #007791;">Con Beca 50%: $6 (Regular: $12)</div>
-                </div>
-                <div class="card">
-                    <span class="badge badge-cyan" style="margin-bottom: 8px;">12 Horas • Práctico</span>
-                    <h3 style="font-size: 1.1rem; font-weight: 800; color: #0F2C59; margin-bottom: 6px;">Edición de Video Vertical y Contenido</h3>
-                    <p style="font-size: 0.84rem; color: #475569; margin-bottom: 14px;">Producción y edición ágil en CapCut para proyectos universitarios y emprendimientos.</p>
-                    <div style="font-size: 0.85rem; font-weight: 800; color: #007791;">Con Beca 50%: $5 (Regular: $10)</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============================================================
-             5. PANEL DE ADMINISTRADOR (EXCLUSIVO TRAS AUTENTICACIÓN)
-        ============================================================ -->
-        <section id="panel-admin" class="view-panel">
-            <!-- Barra Superior del Administrador -->
-            <div class="brand-gradient" style="border-radius: 22px; padding: 22px; color: #FFFFFF; margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;">
-                <div>
-                    <span class="badge" style="background: rgba(255,255,255,0.2); color: #E0F7FA; margin-bottom: 6px;">🛡️ Sesión de Administrador Activa</span>
-                    <h2 style="font-size: 1.45rem; font-weight: 900;">Panel de Control y Generador de QR</h2>
-                    <p style="font-size: 0.84rem; color: #E2E8F0;">Genera códigos QR válidos para imprimir, supervisa el inventario de 30 cupos y realiza el sorteo de la beca.</p>
-                </div>
-                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                    <button type="button" class="btn btn-turquoise" data-action="admin-raffle">
-                        Sortear Beca 50%
-                    </button>
-                    <button type="button" class="btn btn-white" data-action="admin-reset">
-                        Reiniciar Sistema
-                    </button>
-                    <button type="button" class="btn btn-danger-soft" data-action="logout">
-                        Cerrar Sesión Admin
-                    </button>
-                </div>
-            </div>
-
-            <!-- Banner Ganador del Sorteo -->
-            <div id="admin-raffle-result" class="card is-hidden" style="background: linear-gradient(135deg, #059669 0%, #0091AD 100%); color: #FFFFFF; text-align: center; margin-bottom: 20px;">
-                <span class="badge" style="background: rgba(255,255,255,0.22); color: #FFFFFF; margin-bottom: 8px;">GANADOR OFICIAL DE LA BECA DEL 50%</span>
-                <h3 id="raffle-name-out" style="font-size: 1.75rem; font-weight: 900; margin-bottom: 4px;">---</h3>
-                <p id="raffle-meta-out" style="font-size: 0.88rem; color: #ECFDF5;">---</p>
-            </div>
-
-            <!-- SECCIÓN A: GENERADOR DE CÓDIGOS QR VALIDABLES -->
-            <div class="grid-2" style="margin-bottom: 20px;">
-                <div class="card">
-                    <span class="badge badge-navy" style="margin-bottom: 8px;">Generador Oficial</span>
-                    <h3 style="font-size: 1.1rem; font-weight: 800; color: #0F2C59; margin-bottom: 6px;">Generar Código QR Validable</h3>
-                    <p style="font-size: 0.82rem; color: #64748B; margin-bottom: 14px;">
-                        Solo los códigos generados aquí tienen firma válida en la base de datos de Conexión U. Descárgalos en PNG para imprimirlos y esconderlos en el campus.
-                    </p>
-
-                    <div class="form-group">
-                        <label class="form-label" for="admin-qr-type">Tipo de Código QR a Generar</label>
-                        <select id="admin-qr-type" class="form-input">
-                            <option value="true">QR Verdadero Clasificatorio (01 al 30)</option>
-                            <option value="empty">QR "Sigue Intentándolo" (01 al 70)</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group" id="admin-true-select-wrap">
-                        <label class="form-label" for="admin-true-number">Seleccionar Número de QR Verdadero (01 - 30)</label>
-                        <select id="admin-true-number" class="form-input"></select>
-                    </div>
-
-                    <div class="form-group is-hidden" id="admin-empty-select-wrap">
-                        <label class="form-label" for="admin-empty-number">Seleccionar Número de QR "Sigue Intentándolo" (01 - 70)</label>
-                        <select id="admin-empty-number" class="form-input"></select>
-                    </div>
-
-                    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px;">
-                        <button type="button" class="btn btn-primary" data-action="admin-generate-qr">
-                            Generar QR Ahora
-                        </button>
-                        <button type="button" class="btn btn-outline" data-action="admin-download-qr">
-                            Descargar PNG para Imprimir
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Vista Previa del QR Generado -->
-                <div class="card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #F8FAFC;">
-                    <span id="gen-qr-type-badge" class="badge badge-green" style="margin-bottom: 10px;">QR VERDADERO • DISPONIBLE</span>
-                    <div class="qr-canvas-card" style="margin-bottom: 12px;">
-                        <canvas id="admin-qr-canvas" width="200" height="200"></canvas>
-                        <div id="gen-qr-code-label" style="font-family: monospace; font-size: 0.9rem; font-weight: 900; color: #0F2C59;">CU-VERDADERO-13</div>
-                    </div>
-                    <p id="gen-qr-status-desc" style="font-size: 0.8rem; color: #475569; max-width: 320px;">
-                        Escanea este código con la cámara de un teléfono desde la pestaña "Escanear QR" para validar su funcionamiento en vivo.
-                    </p>
-                </div>
-            </div>
-
-            <!-- SECCIÓN B: INVENTARIO VISUAL DE LOS 30 QR VERDADEROS -->
-            <div class="card" style="margin-bottom: 20px;">
-                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
-                    <div>
-                        <h3 style="font-size: 1.08rem; font-weight: 800; color: #0F2C59;">Inventario de los 30 QR Verdaderos (01 al 30)</h3>
-                        <p style="font-size: 0.8rem; color: #64748B;">Haz clic en cualquier número para cargarlo en el generador y ver quién lo canjeó.</p>
-                    </div>
-                    <div style="display: flex; gap: 8px;">
-                        <span id="admin-free-pill" class="badge badge-green">30 Disponibles</span>
-                        <span id="admin-used-pill" class="badge badge-red">0 Canjeados</span>
-                    </div>
-                </div>
-                <div id="admin-30-grid" class="qr-grid-30"></div>
-            </div>
-
-            <!-- SECCIÓN C: TABLA DE FINALISTAS Y ESTUDIANTES REGISTRADOS -->
-            <div class="grid-2">
-                <div class="card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <h3 style="font-size: 1.05rem; font-weight: 800; color: #0F2C59;">Finalistas Clasificados (Beca 50%)</h3>
-                        <span class="badge badge-navy" id="admin-finalists-count">0 / 30</span>
-                    </div>
-                </div>
-                <div id="admin-30-grid" class="qr-grid-30"></div>
-            </div>
-
-            <!-- SECCIÓN C: TABLA DE FINALISTAS Y ESTUDIANTES REGISTRADOS -->
-            <div class="grid-2">
-                <div class="card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <h3 style="font-size: 1.05rem; font-weight: 800; color: #0F2C59;">Finalistas Clasificados (Beca 50%)</h3>
-                        <span class="badge badge-navy" id="admin-finalists-count">12 / 30</span>
-                    </div>
-                    <div class="table-scroll">
-                        <table class="cu-table">
-                            <thead>
-                                <tr>
-                                    <th>Ticket</th>
-                                    <th>QR Único</th>
-                                    <th>Estudiante</th>
-                                    <th>Hora</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-finalists-tbody"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <h3 style="font-size: 1.05rem; font-weight: 800; color: #0F2C59;">Estudiantes Registrados en Web</h3>
-                        <span class="badge badge-cyan" id="admin-users-count">0</span>
-                    </div>
-                    <div class="table-scroll">
-                        <table class="cu-table">
-                            <thead>
-                                <tr>
-                                    <th>Nombre</th>
-                                    <th>Cédula</th>
-                                    <th>Intentos</th>
-                                    <th>Estado</th>
-                                </tr>
-                            </thead>
-                            <tbody id="admin-users-tbody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- ==================== NAVEGACIÓN MÓVIL ==================== -->
-    <nav class="nav-mobile" aria-label="Menú móvil">
-        <button type="button" class="mob-btn is-active" data-nav="inicio">
-            <span>🏠</span><span>Inicio</span>
-        </button>
-        <button type="button" class="mob-btn" data-nav="escaner">
-            <span>📷</span><span>Escanear</span>
-        </button>
-        <button type="button" class="mob-btn" data-nav="cuenta">
-            <span>👤</span><span>Cuenta</span>
-        </button>
-        <button type="button" class="mob-btn" data-nav="talleres">
-            <span>🎓</span><span>Talleres</span>
-        </button>
-        <button type="button" id="nav-admin-mobile" class="mob-btn is-hidden" data-nav="admin">
-            <span>🛡️</span><span>Admin</span>
-        </button>
-    </nav>
-
-    <!-- ==================== MODAL DE RESULTADO ==================== -->
-    <div id="app-modal" class="modal-overlay is-hidden">
-        <div class="modal-card">
-            <div id="modal-icon" style="font-size: 2.8rem; margin-bottom: 10px;">🎉</div>
-            <span id="modal-tag" class="badge badge-cyan" style="margin-bottom: 10px;">Resultado</span>
-            <h3 id="modal-heading" style="font-size: 1.35rem; font-weight: 900; color: #0F2C59; margin-bottom: 8px;">Título</h3>
-            <p id="modal-body" style="font-size: 0.88rem; color: #475569; margin-bottom: 20px;">Descripción</p>
-            <div style="display: flex; gap: 10px; justify-content: center;">
-                <button type="button" class="btn btn-primary" data-action="close-modal">Entendido</button>
-                <button type="button" class="btn btn-outline" data-action="close-modal-go-account">Mi Credencial</button>
-            </div>
-        </div>
+  <main class="container main-content">
+    <div id="firebaseWarning" class="alert alert-warning hidden">
+      <strong>⚠️ Falta configurar Firebase:</strong> Edita <code>firebaseConfig</code> dentro de este archivo con los datos de tu proyecto.
     </div>
 
-    <!-- ==================== TOAST DE NOTIFICACIÓN ==================== -->
-    <div id="app-toast" class="toast-banner is-hidden">Mensaje</div>
+    <!-- VISTA 1: INICIO & RADAR EN VIVO -->
+    <section id="view-inicio" class="view active">
+      <div class="hero-card">
+        <div class="hero-badge">LANZAMIENTO OFICIAL • CAMPUS INTERACTIVO</div>
+        <h1>Escanea, clasifica y gana una <span class="text-turquoise">Beca del 50%</span></h1>
+        <p class="hero-desc">
+          Hay <strong>100 códigos QR</strong> ocultos en toda la sede. Solo <strong>30 son QR verdaderos</strong> que te convierten en finalista oficial para el sorteo de <strong>1 beca del 50%</strong> en nuestros talleres prácticos.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-nav="escaner">📷 Escanear QR ahora</button>
+          <button class="btn btn-outline" data-nav="cuenta">👤 Crear cuenta / Ingresar</button>
+        </div>
+      </div>
 
-    <!-- ==================== SCRIPT AUTÓNOMO CON DELEGACIÓN GLOBAL ==================== -->
-    <script>
-        (function () {
-            'use strict';
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Total QR en Campus</span>
+          <span class="stat-value">100</span>
+          <span class="stat-foot">30 Verdaderos • 70 Vacíos</span>
+        </div>
+        <div class="stat-card highlight">
+          <span class="stat-label">QR Verdaderos Disponibles</span>
+          <span class="stat-value" id="statDisponibles">30</span>
+          <span class="stat-foot">De 30 cupos clasificatorios</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Finalistas Clasificados</span>
+          <span class="stat-value" id="statCanjeados">0</span>
+          <span class="stat-foot">Actualizado en tiempo real</span>
+        </div>
+      </div>
 
-            /* =====================================================================
-               1. ALMACENAMIENTO PERSISTENTE SEGURO (localStorage + Respaldo Memoria)
-            ===================================================================== */
-            const memBackup = {};
-            const Store = {
-                get: function (k) {
-                    try {
-                        const v = window.localStorage.getItem(k);
-                        return v !== null ? v : (memBackup[k] || null);
-                    } catch (e) {
-                        return memBackup[k] || null;
-                    }
-                },
-                set: function (k, v) {
-                    memBackup[k] = v;
-                    try {
-                        window.localStorage.setItem(k, v);
-                    } catch (e) {}
-                },
-                remove: function (k) {
-                    delete memBackup[k];
-                    try {
-                        window.localStorage.removeItem(k);
-                    } catch (e) {}
-                }
-            };
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>📡 Radar en Tiempo Real — QR Verdaderos Canjeados</h2>
+            <p class="muted">Cada QR verdadero tiene un código único e irrepetible. Una vez canjeado, queda bloqueado globalmente.</p>
+          </div>
+          <span class="live-pill"><span class="dot"></span> EN VIVO</span>
+        </div>
 
-            /* =====================================================================
-               2. CONFIGURACIÓN DEL SISTEMA Y CREDENCIALES ADMIN
-            ===================================================================== */
-            const firebaseConfig = {
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Código QR</th>
+                <th>Estudiante Clasificado</th>
+                <th>Cédula</th>
+                <th>Fecha / Hora</th>
+              </tr>
+            </thead>
+            <tbody id="liveWinnersBody">
+              <tr>
+                <td colspan="5" class="empty-row">Aún no se ha canjeado ningún QR verdadero. ¡Sé el primero!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: ESCÁNER QR -->
+    <section id="view-escaner" class="view">
+      <div class="card scanner-card">
+        <div class="card-header">
+          <div>
+            <h2>📷 Escáner Oficial de Códigos QR</h2>
+            <p class="muted">Apunta la cámara de tu teléfono al código QR que encontraste en el campus.</p>
+          </div>
+          <div id="userAttemptsBadge" class="attempts-pill">Inicia sesión para jugar</div>
+        </div>
+
+        <div id="scannerAuthPrompt" class="empty-box">
+          <h3>Debes iniciar sesión para escanear</h3>
+          <p>Regístrate o inicia sesión con tu cuenta estudiantil para validar tus <strong>3 oportunidades</strong> y asegurar tu ticket si encuentras un QR verdadero.</p>
+          <button class="btn btn-primary" data-nav="cuenta">Ir a Iniciar Sesión / Registro</button>
+        </div>
+
+        <div id="scannerActiveArea" class="hidden">
+          <div id="scannerLockBanner" class="alert hidden"></div>
+
+          <div class="camera-box" id="cameraBox">
+            <video id="qrVideo" playsinline muted></video>
+            <div class="scan-frame"></div>
+            <p class="camera-hint" id="cameraStatusText">Presiona "Activar Cámara" para comenzar a escanear</p>
+          </div>
+
+          <div class="scanner-controls">
+            <button class="btn btn-primary" id="btnStartCamera">📷 Activar Cámara</button>
+            <button class="btn btn-secondary hidden" id="btnStopCamera">⏹ Detener Cámara</button>
+          </div>
+
+          <div id="scanResultBox" class="scan-result hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: TALLERES & BECA -->
+    <section id="view-talleres" class="view">
+      <div class="card">
+        <h2>🎓 Talleres Formativos (Aplica Beca del 50%)</h2>
+        <p class="muted">El ganador entre los 30 estudiantes clasificados obtendrá una beca del 50% de descuento en cualquiera de los siguientes talleres prácticos dictados por el equipo de Conexión U:</p>
+
+        <div class="courses-grid">
+          <div class="course-item">
+            <span class="course-tag">Diseño &amp; Marca</span>
+            <h3>Diseño Gráfico Digital para Emprendedores</h3>
+            <p>Creación de identidad visual, flyers de alto impacto y piezas para redes sociales desde cero.</p>
+          </div>
+          <div class="course-item">
+            <span class="course-tag">Contenido &amp; Video</span>
+            <h3>Edición Profesional de Video Vertical</h3>
+            <p>Ritmo, transiciones, retención de audiencia y creación de plantillas virales en dispositivos móviles.</p>
+          </div>
+          <div class="course-item">
+            <span class="course-tag">Desarrollo Web</span>
+            <h3>Tu Primera Landing Page en la Web</h3>
+            <p>Estructura moderna en HTML, CSS y despliegue gratuito en internet para proyectos y negocios.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: MI CUENTA / LOGIN / ADMIN -->
+    <section id="view-cuenta" class="view">
+      <div id="authContainer" class="auth-box card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-auth-tab="login">Iniciar Sesión</button>
+          <button class="auth-tab" data-auth-tab="register">Registrarse</button>
+          <button class="auth-tab admin-tab-btn" data-auth-tab="admin">🛡️ Panel Admin</button>
+        </div>
+
+        <div id="authFeedback" class="alert hidden"></div>
+
+        <form id="formLogin" class="auth-form">
+          <h3>Ingreso de Estudiantes</h3>
+          <div class="form-group">
+            <label for="loginEmail">Correo electrónico</label>
+            <input type="email" id="loginEmail" required />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Contraseña</label>
+            <input type="password" id="loginPassword" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Entrar a mi cuenta</button>
+        </form>
+
+        <form id="formRegister" class="auth-form hidden">
+          <h3>Registro de Nuevo Estudiante</h3>
+          <div class="form-group">
+            <label for="regName">Nombre y Apellido</label>
+            <input type="text" id="regName" required />
+          </div>
+          <div class="form-group">
+            <label for="regCedula">Cédula de Identidad</label>
+            <input type="text" id="regCedula" required />
+          </div>
+          <div class="form-group">
+            <label for="regEmail">Correo electrónico</label>
+            <input type="email" id="regEmail" required />
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Contraseña (mínimo 6 caracteres)</label>
+            <input type="password" id="regPassword" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Crear mi credencial</button>
+        </form>
+
+        <form id="formAdminLogin" class="auth-form hidden">
+          <h3>Acceso Exclusivo Administrador</h3>
+          <p class="muted">Ingresa las credenciales maestras del equipo organizador.</p>
+          <div class="form-group">
+            <label for="adminEmail">Usuario / Correo Administrador</label>
+            <input type="email" id="adminEmail" required />
+          </div>
+          <div class="form-group">
+            <label for="adminPassword">Clave Maestra</label>
+            <input type="password" id="adminPassword" required />
+          </div>
+          <button type="submit" class="btn btn-dark btn-full">Acceder al Panel de Control</button>
+        </form>
+      </div>
+
+      <!-- PERFIL DEL ESTUDIANTE LOGUEADO -->
+      <div id="studentDashboard" class="card hidden">
+        <div class="profile-header">
+          <div>
+            <span class="badge-role">CREDENCIAL ESTUDIANTIL VERIFICADA</span>
+            <h2 id="profName">Estudiante</h2>
+            <p class="muted" id="profMeta">C.I.: — • Correo: —</p>
+          </div>
+          <button class="btn btn-outline" id="btnLogoutStudent">Cerrar Sesión</button>
+        </div>
+
+        <div class="profile-stats">
+          <div class="p-stat">
+            <span>Oportunidades Restantes</span>
+            <strong id="profAttempts">3 / 3</strong>
+          </div>
+          <div class="p-stat">
+            <span>Estado de Participación</span>
+            <strong id="profStatus">En búsqueda</strong>
+          </div>
+          <div class="p-stat">
+            <span>Ticket de Finalista</span>
+            <strong id="profTicket">Sin ticket aún</strong>
+          </div>
+        </div>
+
+        <div id="profWinnerBanner" class="winner-card hidden">
+          <h3>🎉 ¡Eres uno de los 30 Finalistas Oficiales!</h3>
+          <p>Encontraste el código <strong id="profQrCode">—</strong>. Tu participación por la <strong>Beca del 50%</strong> está asegurada y visible en el radar público.</p>
+        </div>
+      </div>
+
+      <!-- PANEL DE ADMINISTRADOR LOGUEADO -->
+      <div id="adminDashboard" class="hidden">
+        <div class="card">
+          <div class="profile-header">
+            <div>
+              <span class="badge-role admin-badge">ADMINISTRADOR DEL SISTEMA</span>
+              <h2>Panel de Control — Conexión U</h2>
+              <p class="muted">Gestión en tiempo real de usuarios, los 100 QR, finalistas y sorteo de la beca.</p>
+            </div>
+            <div class="admin-top-actions">
+              <button class="btn btn-danger" id="btnResetContest">🔄 Reiniciar Concurso (30 QR a Neutro)</button>
+              <button class="btn btn-outline" id="btnLogoutAdmin">Cerrar Sesión</button>
+            </div>
+          </div>
+
+          <div class="raffle-box">
+            <div>
+              <h3>🏆 Sorteo Oficial de la Beca del 50%</h3>
+              <p class="muted">Selecciona aleatoriamente a 1 ganador entre los estudiantes que han canjeado un QR verdadero.</p>
+            </div>
+            <button class="btn btn-primary" id="btnRunRaffle">🎲 Realizar Sorteo Ahora</button>
+          </div>
+          <div id="raffleResultBanner" class="winner-card hidden"></div>
+        </div>
+
+        <!-- GESTIÓN Y ELIMINACIÓN DE USUARIOS -->
+        <div class="card">
+          <h3>👥 Usuarios Registrados (Eliminar Usuarios)</h3>
+          <p class="muted">Si eliminas un estudiante, se borra su registro en la base de datos y, si había canjeado un QR verdadero, ese QR vuelve a quedar disponible.</p>
+
+          <div class="table-wrapper" style="margin-top: 14px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Cédula</th>
+                  <th>Correo</th>
+                  <th>Intentos</th>
+                  <th>Ticket / Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody">
+                <tr>
+                  <td colspan="6" class="empty-row">Cargando usuarios...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- GENERADOR DE CÓDIGOS QR OFICIALES -->
+        <div class="card">
+          <h3>🖨️ Generador Oficial de Códigos QR (Para Imprimir)</h3>
+          <p class="muted">Selecciona cualquier identificador para generar su QR real escaneable y descargarlo en PNG.</p>
+
+          <div class="qr-gen-controls">
+            <select id="qrTypeSelect">
+              <option value="true">QR Verdadero (Clasificatorio 01 al 30)</option>
+              <option value="empty">QR Vacío ("Sigue intentándolo" 01 al 70)</option>
+            </select>
+            <select id="qrNumberSelect"></select>
+            <button class="btn btn-primary" id="btnGenerateQr">Generar QR</button>
+            <button class="btn btn-secondary" id="btnDownloadQr">⬇ Descargar PNG</button>
+          </div>
+
+          <div class="qr-preview-area">
+            <div id="qrcodeCanvas"></div>
+            <div>
+              <p class="qr-code-label" id="generatedCodeText">CU-VERDADERO-01</p>
+              <p class="muted" id="generatedCodeDesc">QR Clasificatorio #01 — Otorga pase a finalista y se bloquea tras el primer canje.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- INVENTARIO VISUAL DE LOS 30 QR VERDADEROS -->
+        <div class="card">
+          <h3>📋 Estado de los 30 QR Verdaderos en Base de Datos</h3>
+          <div id="adminQrGrid" class="qr-status-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 1. PEGA AQUÍ TUS CREDENCIALES DE FIREBASE
+    const firebaseConfig = {
             apiKey: "AIzaSyD0T29PGyJHOxq_5V8ghyq_Ei82Od5Hv1o",
             authDomain: "conexionu.firebaseapp.com",
             databaseURL: "https://conexionu-default-rtdb.firebaseio.com",
@@ -1228,1089 +1070,560 @@
             messagingSenderId: "898303432705",
             appId: "1:898303432705:web:b7b7ad26a4a7f157b20800"
             };
-            
-            const ADMIN_CREDENTIALS = {
-                email: 'admin@conexionu.com',
-                user: 'admin',
-                password: 'ConexU2026*'
-            };
-
-            const MAX_ATTEMPTS = 3;
-            const KEY_USERS = 'cu_v6_users';
-            const KEY_SESSION = 'cu_v6_session';
-            const KEY_REGISTRY = 'cu_v6_registry';
-
-            function buildDefaultRegistry() {
-                const arr = [];
-                for (let i = 1; i <= 30; i++) {
-                    const id = 'CU-VERDADERO-' + String(i).padStart(2, '0');
-                    arr.push({
-                        qrId: id,
-                        num: i,
-                        redeemed: false,
-                        redeemedBy: null
-                    });
-                }
-                return arr;
-            }
-
-            /* =====================================================================
-               3. ESTADO DE LA APLICACIÓN
-            ===================================================================== */
-            let usersList = [];
-            let sessionData = null; // { role: 'student' | 'admin', email: string }
-            let qrRegistry = [];
-            let activeGeneratedCode = 'CU-VERDADERO-01';
-            let cameraStream = null;
-            let detectorTimer = null;
-
-            function loadAppState() {
-                try {
-                    const uRaw = Store.get(KEY_USERS);
-                    usersList = uRaw ? JSON.parse(uRaw) : [];
-                } catch (e) {
-                    usersList = [];
-                }
-
-                try {
-                    const rRaw = Store.get(KEY_REGISTRY);
-                    qrRegistry = rRaw ? JSON.parse(rRaw) : buildDefaultRegistry();
-                    if (!Array.isArray(qrRegistry) || qrRegistry.length !== 30) {
-                        qrRegistry = buildDefaultRegistry();
-                    }
-                } catch (e) {
-                    qrRegistry = buildDefaultRegistry();
-                }
-
-                try {
-                    const sRaw = Store.get(KEY_SESSION);
-                    sessionData = sRaw ? JSON.parse(sRaw) : null;
-                } catch (e) {
-                    sessionData = null;
-                }
-            }
-
-            function saveAppState() {
-                Store.set(KEY_USERS, JSON.stringify(usersList));
-                Store.set(KEY_REGISTRY, JSON.stringify(qrRegistry));
-                if (sessionData) {
-                    Store.set(KEY_SESSION, JSON.stringify(sessionData));
-                } else {
-                    Store.remove(KEY_SESSION);
-                }
-            }
-
-            function getLoggedStudent() {
-                if (!sessionData || sessionData.role !== 'student') return null;
-                return usersList.find(u => u.email === sessionData.email) || null;
-            }
-
-            function isAdminLogged() {
-                return Boolean(sessionData && sessionData.role === 'admin');
-            }
-
-            /* =====================================================================
-               4. NAVEGACIÓN ENTRE PESTAÑAS Y MODOS DE AUTENTICACIÓN
-            ===================================================================== */
-            function navigateTo(viewName) {
-                if (viewName === 'admin' && !isAdminLogged()) {
-                    showToast('Inicia sesión en el Panel Administrador primero.');
-                    viewName = 'cuenta';
-                    setAuthSubMode('admin');
-                }
-
-                if (viewName !== 'escaner') {
-                    stopCameraStream();
-                }
-
-                const panels = document.querySelectorAll('.view-panel');
-                panels.forEach(p => p.classList.remove('is-active'));
-
-                const target = document.getElementById('panel-' + viewName);
-                if (target) {
-                    target.classList.add('is-active');
-                }
-
-                document.querySelectorAll('[data-nav]').forEach(btn => {
-                    if (btn.classList.contains('nav-btn') || btn.classList.contains('mob-btn')) {
-                        btn.classList.toggle('is-active', btn.getAttribute('data-nav') === viewName);
-                    }
-                });
-
-                renderUI();
-            }
-
-            function setAuthSubMode(mode) {
-                const loginForm = document.getElementById('form-student-login');
-                const regForm = document.getElementById('form-student-register');
-                const adminForm = document.getElementById('form-admin-login');
-
-                const tabLogin = document.getElementById('tab-auth-login');
-                const tabReg = document.getElementById('tab-auth-register');
-                const tabAdmin = document.getElementById('tab-auth-admin');
-
-                if (!loginForm || !regForm || !adminForm) return;
-
-                loginForm.classList.add('is-hidden');
-                regForm.classList.add('is-hidden');
-                adminForm.classList.add('is-hidden');
-
-                tabLogin.classList.remove('is-active');
-                tabReg.classList.remove('is-active');
-                tabAdmin.classList.remove('is-active');
-
-                if (mode === 'register') {
-                    regForm.classList.remove('is-hidden');
-                    tabReg.classList.add('is-active');
-                } else if (mode === 'admin') {
-                    adminForm.classList.remove('is-hidden');
-                    tabAdmin.classList.add('is-active');
-                } else {
-                    loginForm.classList.remove('is-hidden');
-                    tabLogin.classList.add('is-active');
-                }
-            }
-
-            /* =====================================================================
-               5. CODIFICADOR QR AUTÓNOMO EN CANVAS (100% OFFLINE Y ESCANEABLE)
-            ===================================================================== */
-            // Implementación ligera de matriz QR Versión 2 (25x25) con corrección de errores
-            // Permite generar códigos QR reales escaneables por teléfonos sin internet
-            function drawQRCodeOnCanvas(canvas, text) {
-                if (!canvas) return;
-                const ctx = canvas.getContext('2d');
-                const size = canvas.width;
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillRect(0, 0, size, size);
-
-                // Codificación Byte Mode QR V2-L (capacidad hasta 32 bytes)
-                const modules = generateQRMatrixV2(text);
-                const count = modules.length;
-                const quiet = 2;
-                const cell = size / (count + quiet * 2);
-
-                ctx.fillStyle = '#0F2C59';
-                for (let r = 0; r < count; r++) {
-                    for (let c = 0; c < count; c++) {
-                        if (modules[r][c]) {
-                            ctx.fillRect(
-                                Math.round((c + quiet) * cell),
-                                Math.round((r + quiet) * cell),
-                                Math.ceil(cell),
-                                Math.ceil(cell)
-                            );
-                        }
-                    }
-                }
-            }
-
-            function generateQRMatrixV2(str) {
-                const N = 25; // QR Version 2 = 25x25
-                const grid = Array.from({ length: N }, () => Array(N).fill(null));
-                const isFunc = Array.from({ length: N }, () => Array(N).fill(false));
-
-                function placeFinder(row, col) {
-                    for (let r = -1; r <= 7; r++) {
-                        for (let c = -1; c <= 7; c++) {
-                            const rr = row + r, cc = col + c;
-                            if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
-                            const inBorder = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6);
-                            const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-                            grid[rr][cc] = (inBorder || inCenter) ? 1 : 0;
-                            isFunc[rr][cc] = true;
-                        }
-                    }
-                }
-
-                placeFinder(0, 0);
-                placeFinder(0, N - 7);
-                placeFinder(N - 7, 0);
-
-                // Alignment pattern at (16, 16) for V2
-                for (let r = -2; r <= 2; r++) {
-                    for (let c = -2; c <= 2; c++) {
-                        const rr = 16 + r, cc = 16 + c;
-                        const val = (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0)) ? 1 : 0;
-                        grid[rr][cc] = val;
-                        isFunc[rr][cc] = true;
-                    }
-                }
-
-                // Timing patterns
-                for (let i = 8; i < N - 8; i++) {
-                    grid[6][i] = i % 2 === 0 ? 1 : 0;
-                    isFunc[6][i] = true;
-                    grid[i][6] = i % 2 === 0 ? 1 : 0;
-                    isFunc[i][6] = true;
-                }
-
-                // Dark module & reserve format info
-                grid[N - 8][8] = 1;
-                isFunc[N - 8][8] = true;
-                for (let i = 0; i < 9; i++) {
-                    if (i !== 6) {
-                        isFunc[8][i] = true;
-                        isFunc[i][8] = true;
-                    }
-                }
-                for (let i = 0; i < 8; i++) {
-                    isFunc[8][N - 1 - i] = true;
-                    isFunc[N - 1 - i][8] = true;
-                }
-
-                // Encode data bytes (Byte mode 0100, max 32 chars in V2-L = 34 data codewords)
-                const rawBytes = [];
-                for (let i = 0; i < Math.min(str.length, 32); i++) {
-                    rawBytes.push(str.charCodeAt(i) & 0xFF);
-                }
-                const bitStream = [];
-                function pushBits(val, len) {
-                    for (let b = len - 1; b >= 0; b--) bitStream.push((val >> b) & 1);
-                }
-                pushBits(0b0100, 4); // Byte mode
-                pushBits(rawBytes.length, 8);
-                rawBytes.forEach(b => pushBits(b, 8));
-                pushBits(0, 4); // Terminator
-                while (bitStream.length % 8 !== 0) bitStream.push(0);
-
-                const dataCodewords = [];
-                for (let i = 0; i < bitStream.length; i += 8) {
-                    let byte = 0;
-                    for (let b = 0; b < 8; b++) byte = (byte << 1) | bitStream[i + b];
-                    dataCodewords.push(byte);
-                }
-                const pads = [0xEC, 0x11];
-                let pIdx = 0;
-                while (dataCodewords.length < 34) {
-                    dataCodewords.push(pads[pIdx % 2]);
-                    pIdx++;
-                }
-
-                // Reed-Solomon 10 EC codewords for V2-L (34 data + 10 EC = 44 total)
-                const ecCodewords = computeRS(dataCodewords, 10);
-                const allCodewords = dataCodewords.concat(ecCodewords);
-                const finalBits = [];
-                allCodewords.forEach(cw => pushBitsTo(finalBits, cw, 8));
-                for (let i = 0; i < 7; i++) finalBits.push(0); // V2 remainder bits
-
-                // Place data bits zig-zag with Mask 0 ((r + c) % 2 === 0)
-                let bitIdx = 0;
-                let upward = true;
-                for (let col = N - 1; col >= 1; col -= 2) {
-                    if (col === 6) col--;
-                    for (let i = 0; i < N; i++) {
-                        const r = upward ? (N - 1 - i) : i;
-                        for (let dx = 0; dx < 2; dx++) {
-                            const c = col - dx;
-                            if (!isFunc[r][c]) {
-                                const bit = bitIdx < finalBits.length ? finalBits[bitIdx++] : 0;
-                                const mask = ((r + c) % 2 === 0) ? 1 : 0;
-                                grid[r][c] = bit ^ mask;
-                            }
-                        }
-                    }
-                    upward = !upward;
-                }
-
-                // Format info for ECC Level L (01) + Mask 0 (000) => 111011111000100
-                const fmtBits = [1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0];
-                const coords1 = [
-                    [8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],
-                    [7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]
-                ];
-                const coords2 = [
-                    [N-1,8],[N-2,8],[N-3,8],[N-4,8],[N-5,8],[N-6,8],[N-7,8],
-                    [8,N-8],[8,N-7],[8,N-6],[8,N-5],[8,N-4],[8,N-3],[8,N-2],[8,N-1]
-                ];
-                for (let i = 0; i < 15; i++) {
-                    grid[coords1[i][0]][coords1[i][1]] = fmtBits[i];
-                    grid[coords2[i][0]][coords2[i][1]] = fmtBits[i];
-                }
-
-                return grid;
-            }
-
-            function pushBitsTo(arr, val, len) {
-                for (let b = len - 1; b >= 0; b--) arr.push((val >> b) & 1);
-            }
-
-            function computeRS(data, ecCount) {
-                // GF(256) with primitive polynomial 0x11D
-                const exp = new Array(512);
-                const log = new Array(256);
-                let x = 1;
-                for (let i = 0; i < 255; i++) {
-                    exp[i] = x;
-                    log[x] = i;
-                    x <<= 1;
-                    if (x & 0x100) x ^= 0x11D;
-                }
-                for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
-
-                function gfMul(a, b) {
-                    if (a === 0 || b === 0) return 0;
-                    return exp[log[a] + log[b]];
-                }
-
-                // Generator polynomial of degree 10
-                let gen = [1];
-                for (let i = 0; i < ecCount; i++) {
-                    const next = new Array(gen.length + 1).fill(0);
-                    const factor = exp[i];
-                    for (let j = 0; j < gen.length; j++) {
-                        next[j] ^= gen[j];
-                        next[j + 1] ^= gfMul(gen[j], factor);
-                    }
-                    gen = next;
-                }
-
-                const rem = new Array(ecCount).fill(0);
-                for (let i = 0; i < data.length; i++) {
-                    const lead = data[i] ^ rem[0];
-                    rem.shift();
-                    rem.push(0);
-                    if (lead !== 0) {
-                        for (let j = 0; j < ecCount; j++) {
-                            rem[j] ^= gfMul(gen[j + 1], lead);
-                        }
-                    }
-                }
-                return rem;
-            }
-
-            /* =====================================================================
-               6. LÓGICA DE VALIDACIÓN DE QR (30 VERDADEROS ÚNICOS + 70 INTENTOS)
-            ===================================================================== */
-            function validateScannedQR(rawText) {
-                const student = getLoggedStudent();
-                if (!student) {
-                    showModal('🔒', 'Acceso Requerido', 'Inicia Sesión', 'Debes iniciar sesión con tu cuenta estudiantil antes de escanear un código QR.');
-                    return;
-                }
-
-                if (student.isFinalist) {
-                    showModal('🏆', 'Escáner Bloqueado', 'Ya Clasificaste', 'Ya encontraste tu QR verdadero (' + student.ticket + '). Tu escáner está bloqueado.');
-                    return;
-                }
-
-                if (student.attemptsLeft <= 0) {
-                    showModal('⛔', 'Sin Oportunidades', '0 / 3 Intentos', 'Has agotado tus 3 oportunidades de escaneo.');
-                    return;
-                }
-
-                const code = String(rawText || '').trim().toUpperCase();
-                const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-                // 1. Verificar si es uno de los 30 QR Verdaderos
-                const trueEntry = qrRegistry.find(item => item.qrId === code);
-                if (trueEntry) {
-                    if (trueEntry.redeemed) {
-                        const holder = trueEntry.redeemedBy ? trueEntry.redeemedBy.name : 'otro estudiante';
-                        showModal(
-                            '🚫',
-                            'Código Invalidado',
-                            'Este QR ya fue canjeado',
-                            'El identificador ' + code + ' ya fue reclamado anteriormente por ' + holder + '. No se descontó tu oportunidad; busca otro QR en el campus.'
-                        );
-                        return;
-                    }
-
-                    // Canje válido
-                    const claimedTotal = qrRegistry.filter(q => q.redeemed).length;
-                    const ticketCode = '#CU-' + String(claimedTotal + 1).padStart(2, '0');
-
-                    trueEntry.redeemed = true;
-                    trueEntry.redeemedBy = {
-                        ticket: ticketCode,
-                        name: student.name,
-                        cedula: student.cedula,
-                        career: student.career,
-                        time: nowTime
-                    };
-
-                    student.attemptsLeft -= 1;
-                    student.isFinalist = true;
-                    student.ticket = ticketCode;
-                    student.redeemedQR = code;
-                    student.scannedCodes.push(code);
-                    student.history.unshift({
-                        type: 'win',
-                        code: code,
-                        title: '¡QR Verdadero! Ticket ' + ticketCode,
-                        desc: 'Clasificado por 1 Beca del 50%. Escáner bloqueado.',
-                        time: nowTime
-                    });
-
-                    saveAppState();
-                    renderUI();
-                    showModal(
-                        '🎉',
-                        '¡QR Verdadero Canjeado!',
-                        'Ticket Oficial ' + ticketCode,
-                        '¡Felicidades ' + student.name + '! Canjeaste el código único ' + code + ' y clasificaste al sorteo por 1 Beca del 50%. Tu escáner queda bloqueado.'
-                    );
-                    return;
-                }
-
-                // 2. Verificar si es uno de los 70 QR "Sigue intentándolo"
-                const isEmptyQR = /^CU-INTENTO-(0[1-9]|[1-6][0-9]|70)$/.test(code);
-                if (isEmptyQR) {
-                    if (student.scannedCodes.includes(code)) {
-                        showToast('Ya habías escaneado este mismo QR (' + code + '). Busca uno diferente.');
-                        return;
-                    }
-
-                    student.attemptsLeft -= 1;
-                    student.scannedCodes.push(code);
-                    student.history.unshift({
-                        type: 'empty',
-                        code: code,
-                        title: 'Sigue intentándolo (Sin premio)',
-                        desc: 'Código ' + code + ' • Te quedan ' + student.attemptsLeft + ' de 3 intentos.',
-                        time: nowTime
-                    });
-
-                    saveAppState();
-                    renderUI();
-
-                    if (student.attemptsLeft > 0) {
-                        showModal(
-                            '🔄',
-                            'QR Válido • Sin Premio',
-                            '¡Sigue intentándolo!',
-                            'Este código (' + code + ') pertenece a los 70 QR sin premio. Te quedan ' + student.attemptsLeft + ' de 3 oportunidades.'
-                        );
-                    } else {
-                        showModal(
-                            '🔒',
-                            '0 / 3 Oportunidades',
-                            '¡Sigue intentándolo! (Intentos Agotados)',
-                            'Has utilizado tus 3 oportunidades máximas. Tu escáner ha quedado bloqueado.'
-                        );
-                    }
-                    return;
-                }
-
-                // 3. Código QR ajeno al sistema
-                showModal(
-                    '⚠️',
-                    'QR No Reconocido',
-                    'Código Inválido',
-                    'Este código QR no fue generado por Conexión U. Busca los códigos oficiales escondidos en la institución.'
-                );
-            }
-
-            /* =====================================================================
-               7. CÁMARA ÓPTICA PARA ESCANEO REAL
-            ===================================================================== */
-            async function toggleCameraStream() {
-                const student = getLoggedStudent();
-                if (!student) {
-                    showToast('Inicia sesión para usar el escáner.');
-                    navigateTo('cuenta');
-                    return;
-                }
-                if (student.isFinalist || student.attemptsLeft <= 0) {
-                    showToast('Tu escáner se encuentra bloqueado.');
-                    return;
-                }
-
-                if (cameraStream) {
-                    stopCameraStream();
-                    return;
-                }
-
-                const video = document.getElementById('camera-video');
-                const placeholder = document.getElementById('camera-placeholder');
-                const statusText = document.getElementById('camera-status-text');
-                const btn = document.getElementById('btn-camera-switch');
-
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    statusText.textContent = 'Este navegador no soporta acceso a cámara.';
-                    showToast('Navegador sin soporte de cámara.');
-                    return;
-                }
-
-                try {
-                    cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-                    video.srcObject = cameraStream;
-                    await video.play();
-                    video.classList.remove('is-hidden');
-                    placeholder.classList.add('is-hidden');
-                    btn.textContent = 'Apagar Cámara';
-                    startBarcodeLoop(video);
-                } catch (err) {
-                    statusText.textContent = 'No se pudo acceder a la cámara (revisa los permisos o abre en teléfono móvil).';
-                    showToast('Permiso de cámara denegado o no disponible.');
-                }
-            }
-
-            function startBarcodeLoop(videoEl) {
-                stopBarcodeLoop();
-                if (!('BarcodeDetector' in window)) return;
-                try {
-                    const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-                    detectorTimer = setInterval(async () => {
-                        if (!cameraStream || videoEl.readyState < 2) return;
-                        try {
-                            const found = await detector.detect(videoEl);
-                            if (found && found.length > 0 && found[0].rawValue) {
-                                const decoded = found[0].rawValue;
-                                stopCameraStream();
-                                validateScannedQR(decoded);
-                            }
-                        } catch (e) {}
-                    }, 400);
-                } catch (err) {}
-            }
-
-            function stopBarcodeLoop() {
-                if (detectorTimer) {
-                    clearInterval(detectorTimer);
-                    detectorTimer = null;
-                }
-            }
-
-            function stopCameraStream() {
-                stopBarcodeLoop();
-                if (cameraStream) {
-                    cameraStream.getTracks().forEach(t => t.stop());
-                    cameraStream = null;
-                }
-                const video = document.getElementById('camera-video');
-                const placeholder = document.getElementById('camera-placeholder');
-                const btn = document.getElementById('btn-camera-switch');
-                if (video) video.classList.add('is-hidden');
-                if (placeholder) placeholder.classList.remove('is-hidden');
-                if (btn) btn.textContent = 'Activar Cámara';
-            }
-
-            /* =====================================================================
-               8. PANEL ADMINISTRADOR: GENERADOR QR, DESCARGA PNG Y SORTEO
-            ===================================================================== */
-            function populateAdminSelectors() {
-                const trueSelect = document.getElementById('admin-true-number');
-                const emptySelect = document.getElementById('admin-empty-number');
-                if (!trueSelect || !emptySelect) return;
-
-                trueSelect.innerHTML = qrRegistry.map(item => {
-                    const statusLabel = item.redeemed ? 'CANJEADO' : 'DISPONIBLE';
-                    return '<option value="' + item.qrId + '">' + item.qrId + ' (' + statusLabel + ')</option>';
-                }).join('');
-                trueSelect.value = activeGeneratedCode.startsWith('CU-VERDADERO') ? activeGeneratedCode : 'CU-VERDADERO-01';
-
-                let emptyOpts = '';
-                for (let i = 1; i <= 70; i++) {
-                    const code = 'CU-INTENTO-' + String(i).padStart(2, '0');
-                    emptyOpts += '<option value="' + code + '">' + code + ' (Sigue intentándolo)</option>';
-                }
-                emptySelect.innerHTML = emptyOpts;
-            }
-
-            function updateAdminQRPreview() {
-                const typeSel = document.getElementById('admin-qr-type');
-                const trueWrap = document.getElementById('admin-true-select-wrap');
-                const emptyWrap = document.getElementById('admin-empty-select-wrap');
-                const trueSel = document.getElementById('admin-true-number');
-                const emptySel = document.getElementById('admin-empty-number');
-
-                if (!typeSel) return;
-
-                if (typeSel.value === 'true') {
-                    trueWrap.classList.remove('is-hidden');
-                    emptyWrap.classList.add('is-hidden');
-                    activeGeneratedCode = trueSel.value;
-                } else {
-                    trueWrap.classList.add('is-hidden');
-                    emptyWrap.classList.remove('is-hidden');
-                    activeGeneratedCode = emptySel.value;
-                }
-
-                const canvas = document.getElementById('admin-qr-canvas');
-                const labelEl = document.getElementById('gen-qr-code-label');
-                const badgeEl = document.getElementById('gen-qr-type-badge');
-                const descEl = document.getElementById('gen-qr-status-desc');
-
-                drawQRCodeOnCanvas(canvas, activeGeneratedCode);
-                if (labelEl) labelEl.textContent = activeGeneratedCode;
-
-                const trueItem = qrRegistry.find(q => q.qrId === activeGeneratedCode);
-                if (trueItem) {
-                    if (trueItem.redeemed) {
-                        badgeEl.className = 'badge badge-red';
-                        badgeEl.textContent = 'QR VERDADERO • YA CANJEADO';
-                        descEl.textContent = 'Canjeado por ' + trueItem.redeemedBy.name + ' (' + trueItem.redeemedBy.ticket + '). Si alguien más lo escanea dirá "Este QR ya fue canjeado".';
-                    } else {
-                        badgeEl.className = 'badge badge-green';
-                        badgeEl.textContent = 'QR VERDADERO • DISPONIBLE';
-                        descEl.textContent = 'Código válido listo para imprimir. Clasifica al primer estudiante que lo escanee.';
-                    }
-                } else {
-                    badgeEl.className = 'badge badge-amber';
-                    badgeEl.textContent = 'QR SIGUE INTENTÁNDOLO (SIN PREMIO)';
-                    descEl.textContent = 'Al escanearlo mostrará "¡Sigue intentándolo!" y restará 1 de las 3 oportunidades del estudiante.';
-                }
-            }
-
-            function downloadGeneratedQRPng() {
-                const canvas = document.getElementById('admin-qr-canvas');
-                if (!canvas) return;
-                const link = document.createElement('a');
-                link.download = activeGeneratedCode + '.png';
-                link.href = canvas.toDataURL('image/png');
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                showToast('Descargando ' + activeGeneratedCode + '.png');
-            }
-
-            function runScholarshipRaffle() {
-                const finalists = qrRegistry.filter(q => q.redeemed && q.redeemedBy);
-                if (finalists.length === 0) {
-                    showToast('Aún no hay estudiantes clasificados.');
-                    return;
-                }
-                const banner = document.getElementById('admin-raffle-result');
-                const nameOut = document.getElementById('raffle-name-out');
-                const metaOut = document.getElementById('raffle-meta-out');
-
-                banner.classList.remove('is-hidden');
-                let ticks = 0;
-                const spin = setInterval(() => {
-                    const pick = finalists[Math.floor(Math.random() * finalists.length)].redeemedBy;
-                    nameOut.textContent = pick.ticket + ' • ' + pick.name;
-                    metaOut.textContent = 'Seleccionando aleatoriamente entre ' + finalists.length + ' finalistas...';
-                    ticks++;
-                    if (ticks >= 16) {
-                        clearInterval(spin);
-                        const winner = finalists[Math.floor(Math.random() * finalists.length)].redeemedBy;
-                        nameOut.textContent = '🏆 ' + winner.ticket + ' — ' + winner.name;
-                        metaOut.textContent = 'C.I.: ' + winner.cedula + ' • ' + winner.career + ' • Ganador(a) de la Beca del 50%';
-                        showToast('¡Ganador seleccionado: ' + winner.name + '!');
-                    }
-                }, 85);
-            }
-
-            /* =====================================================================
-               9. RENDERIZADO DE TODA LA INTERFAZ
-            ===================================================================== */
-            function renderUI() {
-                const freeCount = qrRegistry.filter(q => !q.redeemed).length;
-                const usedCount = 30 - freeCount;
-                const student = getLoggedStudent();
-                const admin = isAdminLogged();
-
-                // 1. Indicadores Globales
-                const heroSlots = document.getElementById('hero-free-slots');
-                const heroBar = document.getElementById('hero-slots-bar');
-                if (heroSlots) heroSlots.textContent = freeCount;
-                if (heroBar) heroBar.style.width = Math.round((usedCount / 30) * 100) + '%';
-
-                const scannerSlots = document.getElementById('scanner-slots-badge');
-                if (scannerSlots) scannerSlots.textContent = 'Cupos: ' + freeCount + ' / 30';
-
-                // 2. Navegación y Header
-                const navAdminDesk = document.getElementById('nav-admin-desktop');
-                const navAdminMob = document.getElementById('nav-admin-mobile');
-                const headerDot = document.getElementById('header-dot');
-                const headerText = document.getElementById('header-pill-text');
-                const headerPill = document.getElementById('header-session-pill');
-
-                if (admin) {
-                    if (navAdminDesk) navAdminDesk.classList.remove('is-hidden');
-                    if (navAdminMob) navAdminMob.classList.remove('is-hidden');
-                    if (headerDot) headerDot.style.background = '#00B4D8';
-                    if (headerText) headerText.textContent = 'Panel Admin';
-                    if (headerPill) headerPill.setAttribute('data-nav', 'admin');
-                } else if (student) {
-                    if (navAdminDesk) navAdminDesk.classList.add('is-hidden');
-                    if (navAdminMob) navAdminMob.classList.add('is-hidden');
-                    if (headerDot) headerDot.style.background = '#10B981';
-                    if (headerText) headerText.textContent = student.name.split(' ')[0] + ' (' + student.attemptsLeft + '/3)';
-                    if (headerPill) headerPill.setAttribute('data-nav', 'cuenta');
-                } else {
-                    if (navAdminDesk) navAdminDesk.classList.add('is-hidden');
-                    if (navAdminMob) navAdminMob.classList.add('is-hidden');
-                    if (headerDot) headerDot.style.background = '#F59E0B';
-                    if (headerText) headerText.textContent = 'Iniciar Sesión';
-                    if (headerPill) headerPill.setAttribute('data-nav', 'cuenta');
-                }
-
-                // 3. Vista Escáner
-                const scanGuestBanner = document.getElementById('scanner-guest-banner');
-                const scanBlockedCard = document.getElementById('scanner-blocked-card');
-                const scanActiveArea = document.getElementById('scanner-active-area');
-                const scanAttemptsBadge = document.getElementById('scanner-attempts-badge');
-
-                if (!student) {
-                    if (scanGuestBanner) scanGuestBanner.classList.remove('is-hidden');
-                    if (scanBlockedCard) scanBlockedCard.classList.add('is-hidden');
-                    if (scanActiveArea) scanActiveArea.classList.remove('is-hidden');
-                    if (scanAttemptsBadge) scanAttemptsBadge.textContent = 'Intentos: Inicia sesión';
-                } else {
-                    if (scanGuestBanner) scanGuestBanner.classList.add('is-hidden');
-                    if (scanAttemptsBadge) scanAttemptsBadge.textContent = 'Intentos: ' + student.attemptsLeft + ' / 3';
-
-                    if (student.isFinalist || student.attemptsLeft <= 0) {
-                        scanActiveArea.classList.add('is-hidden');
-                        scanBlockedCard.classList.remove('is-hidden');
-                        const bBadge = document.getElementById('blocked-badge');
-                        const bTitle = document.getElementById('blocked-title');
-                        const bDesc = document.getElementById('blocked-desc');
-                        if (student.isFinalist) {
-                            bBadge.className = 'badge badge-green';
-                            bBadge.textContent = 'Clasificado • ' + student.ticket;
-                            bTitle.textContent = '¡Ya eres Finalista! Escáner Bloqueado';
-                            bDesc.textContent = 'Encontraste el código único ' + student.redeemedQR + '. Participas por la Beca del 50% y ya no necesitas seguir escaneando.';
-                        } else {
-                            bBadge.className = 'badge badge-red';
-                            bBadge.textContent = '0 / 3 Oportunidades';
-                            bTitle.textContent = 'Has Agotado tus 3 Intentos';
-                            bDesc.textContent = 'Usaste tus 3 oportunidades máximas permitidas en esta cuenta.';
-                        }
-                    } else {
-                        scanBlockedCard.classList.add('is-hidden');
-                        scanActiveArea.classList.remove('is-hidden');
-                    }
-                }
-
-                // 4. Vista Cuenta (Invitado vs Estudiante Logueado)
-                const authGuest = document.getElementById('auth-guest-wrapper');
-                const authStudent = document.getElementById('auth-student-logged');
-
-                if (student) {
-                    authGuest.classList.add('is-hidden');
-                    authStudent.classList.remove('is-hidden');
-
-                    document.getElementById('cred-fullname').textContent = student.name;
-                    document.getElementById('cred-mail').textContent = student.email;
-                    document.getElementById('cred-ci').textContent = student.cedula;
-                    document.getElementById('cred-carrera').textContent = student.career;
-                    document.getElementById('cred-tries-text').textContent = student.attemptsLeft + ' / 3 disponibles';
-
-                    const badge = document.getElementById('cred-badge');
-                    const finCard = document.getElementById('cred-finalist-card');
-                    if (student.isFinalist) {
-                        badge.className = 'badge badge-cyan';
-                        badge.textContent = 'Finalista ' + student.ticket;
-                        finCard.classList.remove('is-hidden');
-                        document.getElementById('cred-ticket-id').textContent = student.ticket;
-                    } else if (student.attemptsLeft === 0) {
-                        badge.className = 'badge badge-red';
-                        badge.textContent = 'Sin Intentos';
-                        finCard.classList.add('is-hidden');
-                    } else {
-                        badge.className = 'badge badge-green';
-                        badge.textContent = 'Activo';
-                        finCard.classList.add('is-hidden');
-                    }
-
-                    // Barras de intentos
-                    const barsEl = document.getElementById('cred-tries-bars');
-                    barsEl.innerHTML = '';
-                    for (let i = 1; i <= 3; i++) {
-                        const bar = document.createElement('div');
-                        bar.style.height = '8px';
-                        bar.style.borderRadius = '999px';
-                        bar.style.background = i <= student.attemptsLeft ? '#38BDF8' : 'rgba(255,255,255,0.2)';
-                        barsEl.appendChild(bar);
-                    }
-
-                    // Historial
-                    const histEl = document.getElementById('cred-scan-history');
-                    if (!student.history || student.history.length === 0) {
-                        histEl.innerHTML = '<p style="font-size: 0.84rem; color: #64748B;">Aún no has escaneado ningún código QR.</p>';
-                    } else {
-                        histEl.innerHTML = student.history.map(h => {
-                            const bg = h.type === 'win' ? '#ECFDF5' : '#F8FAFC';
-                            const bd = h.type === 'win' ? '#A7F3D0' : '#E2E8F0';
-                            return '<div style="background:' + bg + '; border:1px solid ' + bd + '; padding:11px 14px; border-radius:12px;">' +
-                                '<div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800; color:#0F2C59;">' +
-                                '<span>' + h.title + '</span><span>' + h.time + '</span></div>' +
-                                '<div style="font-size:0.76rem; color:#475569; margin-top:2px;">' + h.desc + '</div></div>';
-                        }).join('');
-                    }
-                } else {
-                    authGuest.classList.remove('is-hidden');
-                    authStudent.classList.add('is-hidden');
-                    renderSavedAccountsList();
-                }
-
-                // 5. Vista Panel Administrador
-                if (admin) {
-                    renderAdminDashboard(freeCount, usedCount);
-                }
-            }
-
-            function renderSavedAccountsList() {
-                const box = document.getElementById('saved-accounts-container');
-                if (!box) return;
-                if (usersList.length === 0) {
-                    box.innerHTML = '<div style="background: rgba(255,255,255,0.08); padding: 14px; border-radius: 14px; font-size: 0.82rem; color: #CBD5E1;">Aún no hay cuentas estudiantiles registradas en este dispositivo. Usa la pestaña "Registrarse" para crear una.</div>';
-                    return;
-                }
-                box.innerHTML = usersList.map(u => {
-                    const tag = u.isFinalist ? ('Finalista ' + u.ticket) : (u.attemptsLeft + '/3 intentos');
-                    return '<div style="background: rgba(255,255,255,0.1); padding: 10px 14px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">' +
-                        '<div><div style="font-weight: 800; font-size: 0.85rem;">' + u.name + '</div>' +
-                        '<div style="font-size: 0.72rem; color: #BAE6FD;">' + u.email + ' • ' + tag + '</div></div>' +
-                        '<button type="button" class="btn btn-turquoise" style="padding: 6px 12px; font-size: 0.74rem;" data-quicklogin="' + u.email + '">Entrar</button></div>';
-                }).join('');
-            }
-
-            function renderAdminDashboard(freeCount, usedCount) {
-                const freePill = document.getElementById('admin-free-pill');
-                const usedPill = document.getElementById('admin-used-pill');
-                if (freePill) freePill.textContent = freeCount + ' Disponibles';
-                if (usedPill) usedPill.textContent = usedCount + ' Canjeados';
-
-                populateAdminSelectors();
-                updateAdminQRPreview();
-
-                // Grid 01..30
-                const gridEl = document.getElementById('admin-30-grid');
-                if (gridEl) {
-                    gridEl.innerHTML = qrRegistry.map(item => {
-                        const cls = item.redeemed ? 'qr-slot-used' : 'qr-slot-free';
-                        const sel = item.qrId === activeGeneratedCode ? ' qr-slot-selected' : '';
-                        return '<button type="button" class="qr-slot-btn ' + cls + sel + '" data-selectqr="' + item.qrId + '">' +
-                            String(item.num).padStart(2, '0') + '</button>';
-                    }).join('');
-                }
-
-                // Tabla Finalistas
-                const finalists = qrRegistry.filter(q => q.redeemed && q.redeemedBy);
-                const fCount = document.getElementById('admin-finalists-count');
-                const fTbody = document.getElementById('admin-finalists-tbody');
-                if (fCount) fCount.textContent = finalists.length + ' / 30';
-                if (fTbody) {
-                    if (finalists.length === 0) {
-                        fTbody.innerHTML = '<tr><td colspan="4" style="color:#64748B;">Ningún QR verdadero ha sido canjeado todavía (30/30 disponibles).</td></tr>';
-                    } else {
-                        fTbody.innerHTML = finalists.map(f => {
-                            const d = f.redeemedBy;
-                            return '<tr><td style="font-weight:900; color:#007791; font-family:monospace;">' + d.ticket + '</td>' +
-                                '<td style="font-family:monospace; font-size:0.78rem;">' + f.qrId + '</td>' +
-                                '<td><strong>' + d.name + '</strong><br><span style="font-size:0.72rem; color:#64748B;">' + d.cedula + '</span></td>' +
-                                '<td style="font-size:0.78rem;">' + d.time + '</td></tr>';
-                        }).join('');
-                    }
-                }
-            }
-
-            /* =====================================================================
-               10. MODALES Y NOTIFICACIONES TOAST
-            ===================================================================== */
-            function showModal(icon, tag, heading, body) {
-                document.getElementById('modal-icon').textContent = icon;
-                document.getElementById('modal-tag').textContent = tag;
-                document.getElementById('modal-heading').textContent = heading;
-                document.getElementById('modal-body').textContent = body;
-                document.getElementById('app-modal').classList.remove('is-hidden');
-            }
-
-            function closeModal() {
-                document.getElementById('app-modal').classList.add('is-hidden');
-            }
-
-            let toastTimer = null;
-            function showToast(msg) {
-                const el = document.getElementById('app-toast');
-                if (!el) return;
-                el.textContent = msg;
-                el.classList.remove('is-hidden');
-                clearTimeout(toastTimer);
-                toastTimer = setTimeout(() => el.classList.add('is-hidden'), 3200);
-            }
-
-            /* =====================================================================
-               11. DELEGACIÓN GLOBAL DE CLICS Y FORMULARIOS (100% CONFIABLE)
-            ===================================================================== */
-            document.addEventListener('click', function (e) {
-                // 1. Navegación entre vistas ([data-nav])
-                const navTarget = e.target.closest('[data-nav]');
-                if (navTarget) {
-                    e.preventDefault();
-                    navigateTo(navTarget.getAttribute('data-nav'));
-                    return;
-                }
-
-                // 2. Cambio de pestaña dentro de Mi Cuenta ([data-authmode])
-                const authModeTarget = e.target.closest('[data-authmode]');
-                if (authModeTarget) {
-                    e.preventDefault();
-                    setAuthSubMode(authModeTarget.getAttribute('data-authmode'));
-                    return;
-                }
-
-                // 3. Acceso rápido a cuenta guardada ([data-quicklogin])
-                const quickBtn = e.target.closest('[data-quicklogin]');
-                if (quickBtn) {
-                    e.preventDefault();
-                    const email = quickBtn.getAttribute('data-quicklogin');
-                    const found = usersList.find(u => u.email === email);
-                    if (found) {
-                        sessionData = { role: 'student', email: found.email };
-                        saveAppState();
-                        renderUI();
-                        showToast('Sesión iniciada como ' + found.name);
-                    }
-                    return;
-                }
-
-                // 4. Selección de QR en la cuadrícula 01..30 del Panel Admin
-                const selectQrBtn = e.target.closest('[data-selectqr]');
-                if (selectQrBtn) {
-                    e.preventDefault();
-                    activeGeneratedCode = selectQrBtn.getAttribute('data-selectqr');
-                    const typeSel = document.getElementById('admin-qr-type');
-                    const trueSel = document.getElementById('admin-true-number');
-                    if (typeSel) typeSel.value = 'true';
-                    if (trueSel) trueSel.value = activeGeneratedCode;
-                    renderUI();
-                    return;
-                }
-
-                // 5. Acciones específicas ([data-action])
-                const actionTarget = e.target.closest('[data-action]');
-                if (actionTarget) {
-                    e.preventDefault();
-                    const act = actionTarget.getAttribute('data-action');
-
-                    if (act === 'toggle-camera') {
-                        toggleCameraStream();
-                    } else if (act === 'admin-generate-qr') {
-                        updateAdminQRPreview();
-                        showToast('Código QR generado: ' + activeGeneratedCode);
-                    } else if (act === 'admin-download-qr') {
-                        downloadGeneratedQRPng();
-                    } else if (act === 'admin-raffle') {
-                        runScholarshipRaffle();
-                    } else if (act === 'admin-reset') {
-                        qrRegistry = buildDefaultRegistry();
-                        usersList.forEach(u => {
-                            u.attemptsLeft = MAX_ATTEMPTS;
-                            u.isFinalist = false;
-                            u.ticket = null;
-                            u.redeemedQR = null;
-                            u.scannedCodes = [];
-                            u.history = [];
-                        });
-                        const rBanner = document.getElementById('admin-raffle-result');
-                        if (rBanner) rBanner.classList.add('is-hidden');
-                        saveAppState();
-                        renderUI();
-                        showToast('Sistema reiniciado a estado inicial.');
-                    } else if (act === 'logout') {
-                        stopCameraStream();
-                        sessionData = null;
-                        saveAppState();
-                        navigateTo('cuenta');
-                        setAuthSubMode('login');
-                        showToast('Sesión cerrada.');
-                    } else if (act === 'close-modal') {
-                        closeModal();
-                    } else if (act === 'close-modal-go-account') {
-                        closeModal();
-                        navigateTo('cuenta');
-                    }
-                }
-            });
-
-            document.addEventListener('change', function (e) {
-                if (e.target && (e.target.id === 'admin-qr-type' || e.target.id === 'admin-true-number' || e.target.id === 'admin-empty-number')) {
-                    updateAdminQRPreview();
-                }
-            });
-
-            document.addEventListener('submit', function (e) {
-                // Login Estudiante
-                if (e.target && e.target.id === 'form-student-login') {
-                    e.preventDefault();
-                    const idVal = document.getElementById('inp-login-user').value.trim().toLowerCase();
-                    const passVal = document.getElementById('inp-login-pass').value;
-                    const found = usersList.find(u =>
-                        (u.email.toLowerCase() === idVal || u.cedula.toLowerCase() === idVal) && u.password === passVal
-                    );
-                    if (!found) {
-                        showToast('Credenciales incorrectas o cuenta no registrada.');
-                        return;
-                    }
-                    sessionData = { role: 'student', email: found.email };
-                    saveAppState();
-                    renderUI();
-                    showToast('¡Bienvenido(a), ' + found.name + '!');
-                    return;
-                }
-
-                // Registro Estudiante
-                if (e.target && e.target.id === 'form-student-register') {
-                    e.preventDefault();
-                    const name = document.getElementById('inp-reg-name').value.trim();
-                    const cedula = document.getElementById('inp-reg-cedula').value.trim().toUpperCase();
-                    const career = document.getElementById('inp-reg-career').value;
-                    const email = document.getElementById('inp-reg-email').value.trim().toLowerCase();
-                    const password = document.getElementById('inp-reg-pass').value;
-
-                    const exists = usersList.some(u => u.email === email || u.cedula === cedula);
-                    if (exists) {
-                        showToast('Ya existe una cuenta registrada con ese correo o cédula.');
-                        return;
-                    }
-
-                    const newStudent = {
-                        name: name,
-                        cedula: cedula,
-                        career: career,
-                        email: email,
-                        password: password,
-                        attemptsLeft: MAX_ATTEMPTS,
-                        isFinalist: false,
-                        ticket: null,
-                        redeemedQR: null,
-                        scannedCodes: [],
-                        history: []
-                    };
-
-                    usersList.push(newStudent);
-                    sessionData = { role: 'student', email: newStudent.email };
-                    saveAppState();
-                    e.target.reset();
-                    renderUI();
-                    showToast('¡Cuenta creada! Tienes 3 oportunidades activas.');
-                    return;
-                }
-
-                // Login Administrador
-                if (e.target && e.target.id === 'form-admin-login') {
-                    e.preventDefault();
-                    const userVal = document.getElementById('inp-admin-user').value.trim().toLowerCase();
-                    const passVal = document.getElementById('inp-admin-pass').value;
-
-                    const validUser = (userVal === ADMIN_CREDENTIALS.email || userVal === ADMIN_CREDENTIALS.user);
-                    if (validUser && passVal === ADMIN_CREDENTIALS.password) {
-                        sessionData = { role: 'admin', email: ADMIN_CREDENTIALS.email };
-                        saveAppState();
-                        navigateTo('admin');
-                        showToast('Bienvenido al Panel de Administrador de Conexión U.');
-                    } else {
-                        showToast('Credenciales de administrador inválidas.');
-                    }
-                }
-            });
-
-            // Arranque inmediato (funciona aunque DOMContentLoaded ya haya ocurrido)
-            function initApp() {
-                loadAppState();
-                renderUI();
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initApp);
-            } else {
-                initApp();
-            }
-        })();
-    </script>
+
+    const ADMIN_EMAIL = "admin@conexionu.com";
+
+    let auth = null;
+    let db = null;
+    const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("PEGA_AQUI");
+
+    if (isConfigured && typeof firebase !== "undefined") {
+      firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      db = firebase.database();
+    } else {
+      document.getElementById("firebaseWarning")?.classList.remove("hidden");
+    }
+
+    let currentUser = null;
+    let currentProfile = null;
+    let trueQRsMap = {};
+    let usersMap = {};
+    let videoStream = null;
+    let scanInterval = null;
+    let isProcessingScan = false;
+
+    function buildNeutralQrRegistry() {
+      const registry = {};
+      for (let i = 1; i <= 30; i++) {
+        const code = `CU-VERDADERO-${String(i).padStart(2, "0")}`;
+        registry[code] = {
+          code,
+          claimed: false,
+          ticketNumber: null,
+          winnerUid: null,
+          winnerName: null,
+          winnerCedula: null,
+          claimedAt: null
+        };
+      }
+      return registry;
+    }
+
+    document.addEventListener("click", (e) => {
+      const navTarget = e.target.closest("[data-nav]");
+      if (navTarget) {
+        switchView(navTarget.getAttribute("data-nav"));
+      }
+
+      const authTab = e.target.closest("[data-auth-tab]");
+      if (authTab) {
+        switchAuthTab(authTab.getAttribute("data-auth-tab"));
+      }
+
+      const delBtn = e.target.closest("[data-delete-uid]");
+      if (delBtn) {
+        const uid = delBtn.getAttribute("data-delete-uid");
+        deleteStudentUser(uid);
+      }
+    });
+
+    function switchView(viewName) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+
+      document.getElementById(`view-${viewName}`)?.classList.add("active");
+      document.querySelector(`.nav-btn[data-nav="${viewName}"]`)?.classList.add("active");
+
+      if (viewName !== "escaner") {
+        stopCamera();
+      }
+    }
+
+    function switchAuthTab(tabName) {
+      document.querySelectorAll(".auth-tab").forEach((t) => t.classList.remove("active"));
+      document.querySelector(`.auth-tab[data-auth-tab="${tabName}"]`)?.classList.add("active");
+
+      document.getElementById("formLogin").classList.toggle("hidden", tabName !== "login");
+      document.getElementById("formRegister").classList.toggle("hidden", tabName !== "register");
+      document.getElementById("formAdminLogin").classList.toggle("hidden", tabName !== "admin");
+      hideAuthFeedback();
+    }
+
+    function showAuthFeedback(msg, type = "danger") {
+      const el = document.getElementById("authFeedback");
+      el.textContent = msg;
+      el.className = `alert alert-${type}`;
+      el.classList.remove("hidden");
+    }
+
+    function hideAuthFeedback() {
+      document.getElementById("authFeedback").classList.add("hidden");
+    }
+
+    function initRealtimeListeners() {
+      if (!db) return;
+
+      const qrRef = db.ref("trueQRs");
+      qrRef.once("value").then((snapshot) => {
+        if (!snapshot.exists()) {
+          qrRef.set(buildNeutralQrRegistry());
+        }
+      });
+
+      qrRef.on("value", (snapshot) => {
+        trueQRsMap = snapshot.val() || buildNeutralQrRegistry();
+        renderLiveLeaderboard();
+        renderAdminQrGrid();
+      });
+
+      db.ref("users").on("value", (snapshot) => {
+        usersMap = snapshot.val() || {};
+        renderAdminUsersTable();
+      });
+    }
+
+    function renderLiveLeaderboard() {
+      const list = Object.values(trueQRsMap);
+      const claimedList = list
+        .filter((item) => item.claimed)
+        .sort((a, b) => (a.ticketNumber || 999) - (b.ticketNumber || 999));
+
+      document.getElementById("statDisponibles").textContent = 30 - claimedList.length;
+      document.getElementById("statCanjeados").textContent = claimedList.length;
+
+      const tbody = document.getElementById("liveWinnersBody");
+      if (claimedList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-row">Aún no se ha canjeado ningún QR verdadero. ¡Sé el primero!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = claimedList
+        .map(
+          (item) => `
+          <tr>
+            <td><strong>#CU-${String(item.ticketNumber).padStart(2, "0")}</strong></td>
+            <td><code>${escapeHtml(item.code)}</code></td>
+            <td>${escapeHtml(item.winnerName)}</td>
+            <td>${escapeHtml(item.winnerCedula)}</td>
+            <td>${escapeHtml(item.claimedAt || "")}</td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    if (auth) {
+      auth.onAuthStateChanged(async (user) => {
+        currentUser = user;
+
+        if (!user) {
+          currentProfile = null;
+          updateUIForLoggedOut();
+          return;
+        }
+
+        if (user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+          updateUIForAdmin();
+          return;
+        }
+
+        // Asegura que el perfil exista y sincroniza cambios en tiempo real
+        const userRef = db.ref(`users/${user.uid}`);
+        const snap = await userRef.once("value");
+        if (!snap.exists()) {
+          const fallbackProfile = {
+            uid: user.uid,
+            name: user.email.split("@")[0],
+            cedula: "Sin registrar",
+            email: user.email,
+            attemptsUsed: 0,
+            maxAttempts: 3,
+            isWinner: false,
+            ticketNumber: null,
+            wonQrCode: null
+          };
+          await userRef.set(fallbackProfile);
+        }
+
+        userRef.on("value", (s) => {
+          currentProfile = s.val();
+          if (currentProfile) {
+            updateUIForStudent(currentProfile);
+          } else {
+            // Si el admin eliminó este usuario en tiempo real, cierra sesión
+            auth.signOut();
+          }
+        });
+      });
+    }
+
+    document.getElementById("formRegister").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!auth || !db) return showAuthFeedback("Configura primero firebaseConfig.");
+
+      const name = document.getElementById("regName").value.trim();
+      const cedula = document.getElementById("regCedula").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+
+      if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        return showAuthFeedback("Este correo está reservado para administración.");
+      }
+
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, password);
+        await db.ref(`users/${cred.user.uid}`).set({
+          uid: cred.user.uid,
+          name,
+          cedula,
+          email,
+          attemptsUsed: 0,
+          maxAttempts: 3,
+          isWinner: false,
+          ticketNumber: null,
+          wonQrCode: null
+        });
+        e.target.reset();
+        hideAuthFeedback();
+      } catch (err) {
+        showAuthFeedback(translateFirebaseError(err.code));
+      }
+    });
+
+    document.getElementById("formLogin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!auth) return showAuthFeedback("Configura primero firebaseConfig.");
+
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        e.target.reset();
+        hideAuthFeedback();
+      } catch (err) {
+        showAuthFeedback(translateFirebaseError(err.code));
+      }
+    });
+
+    document.getElementById("formAdminLogin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!auth) return showAuthFeedback("Configura primero firebaseConfig.");
+
+      const email = document.getElementById("adminEmail").value.trim();
+      const password = document.getElementById("adminPassword").value;
+
+      if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+        return showAuthFeedback("Credenciales de administrador inválidas.");
+      }
+
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        e.target.reset();
+        hideAuthFeedback();
+      } catch (err) {
+        showAuthFeedback(translateFirebaseError(err.code));
+      }
+    });
+
+    document.getElementById("btnLogoutStudent").addEventListener("click", () => auth?.signOut());
+    document.getElementById("btnLogoutAdmin").addEventListener("click", () => auth?.signOut());
+
+    function updateUIForLoggedOut() {
+      document.getElementById("navCuentaBtn").textContent = "Mi Cuenta";
+      document.getElementById("authContainer").classList.remove("hidden");
+      document.getElementById("studentDashboard").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.add("hidden");
+
+      document.getElementById("scannerAuthPrompt").classList.remove("hidden");
+      document.getElementById("scannerActiveArea").classList.add("hidden");
+      document.getElementById("userAttemptsBadge").textContent = "Inicia sesión para jugar";
+    }
+
+    function updateUIForStudent(profile) {
+      const maxAttempts = profile.maxAttempts || 3;
+      const attemptsUsed = profile.attemptsUsed || 0;
+      const remaining = Math.max(0, maxAttempts - attemptsUsed);
+
+      document.getElementById("navCuentaBtn").textContent = `👤 ${(profile.name || "Alumno").split(" ")[0]}`;
+      document.getElementById("authContainer").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.add("hidden");
+      document.getElementById("studentDashboard").classList.remove("hidden");
+
+      document.getElementById("profName").textContent = profile.name || "Estudiante";
+      document.getElementById("profMeta").textContent = `C.I.: ${profile.cedula || "—"} • Correo: ${profile.email || "—"}`;
+      document.getElementById("profAttempts").textContent = `${remaining} / ${maxAttempts}`;
+
+      const statusEl = document.getElementById("profStatus");
+      const ticketEl = document.getElementById("profTicket");
+      const winnerBanner = document.getElementById("profWinnerBanner");
+
+      if (profile.isWinner) {
+        statusEl.textContent = "Finalista Clasificado";
+        ticketEl.textContent = `#CU-${String(profile.ticketNumber || 1).padStart(2, "0")}`;
+
+    if (isEmptyQr) {
+          const newAttempts = (currentProfile.attemptsUsed || 0) + 1;
+          await db.ref(`users/${currentUser.uid}/attemptsUsed`).set(newAttempts);
+          const left = Math.max(0, (currentProfile.maxAttempts || 3) - newAttempts);
+
+          resultBox.classList.add("try-again");
+          resultBox.innerHTML = `😅 <strong>¡Sigue intentándolo!</strong><br>Este código QR no contiene pase clasificatorio. Te quedan <strong>${left}</strong> oportunidad(es).`;
+          isProcessingScan = false;
+          return;
+        }
+
+        const qrRef = db.ref(`trueQRs/${code}`);
+        let alreadyClaimed = false;
+
+        const txResult = await qrRef.transaction((currentData) => {
+          if (!currentData) return currentData;
+          if (currentData.claimed) {
+            alreadyClaimed = true;
+            return;
+          }
+
+          const currentClaimedTotal = Object.values(trueQRsMap).filter((q) => q.claimed).length;
+          const nextTicket = currentClaimedTotal + 1;
+
+          return {
+            ...currentData,
+            claimed: true,
+            ticketNumber: nextTicket,
+            winnerUid: currentUser.uid,
+            winnerName: currentProfile.name,
+            winnerCedula: currentProfile.cedula,
+            claimedAt: new Date().toLocaleString("es-VE", {
+              day: "2-digit",
+              month: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit"
+            })
+          };
+        });
+
+        if (alreadyClaimed || !txResult.committed) {
+          resultBox.classList.add("error");
+          resultBox.innerHTML = `⚠️ <strong>Este QR ya fue canjeado</strong> por otro estudiante. No se descontó tu oportunidad, sigue buscando otro QR.`;
+          isProcessingScan = false;
+          return;
+        }
+
+        const claimedData = txResult.snapshot.val();
+        await db.ref(`users/${currentUser.uid}`).update({
+          attemptsUsed: (currentProfile.attemptsUsed || 0) + 1,
+          isWinner: true,
+          ticketNumber: claimedData.ticketNumber,
+          wonQrCode: code
+        });
+
+        resultBox.classList.add("win");
+        resultBox.innerHTML = `🎉 <strong>¡FELICIDADES, CLASIFICASTE!</strong><br>Canjeaste el código <code>${code}</code> y obtuviste el Ticket Oficial <strong>#CU-${String(claimedData.ticketNumber).padStart(2, "0")}</strong> para la Beca del 50%.`;
+      } catch (err) {
+        resultBox.classList.add("error");
+        resultBox.innerHTML = "❌ Error de conexión al validar el código. Intenta nuevamente.";
+      } finally {
+        isProcessingScan = false;
+      }
+    }
+
+    function renderAdminUsersTable() {
+      const tbody = document.getElementById("adminUsersBody");
+      if (!tbody) return;
+
+      const list = Object.values(usersMap || {});
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-row">No hay estudiantes registrados todavía.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list
+        .map((u) => {
+          const remaining = Math.max(0, (u.maxAttempts || 3) - (u.attemptsUsed || 0));
+          const statusText = u.isWinner
+            ? `Finalista (#CU-${String(u.ticketNumber || 1).padStart(2, "0")})`
+            : remaining === 0
+            ? "Sin intentos"
+            : "Activo";
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(u.name || "—")}</strong></td>
+              <td>${escapeHtml(u.cedula || "—")}</td>
+              <td>${escapeHtml(u.email || "—")}</td>
+              <td>${remaining} / ${u.maxAttempts || 3}</td>
+              <td>${escapeHtml(statusText)}</td>
+              <td>
+                <button class="btn btn-danger btn-sm" data-delete-uid="${escapeHtml(u.uid)}">🗑 Eliminar</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    async function deleteStudentUser(uid) {
+      if (!db || !uid) return;
+      const targetUser = usersMap[uid];
+      if (!targetUser) return;
+
+      const confirmed = confirm(
+        `¿Seguro que deseas eliminar al usuario "${targetUser.name || targetUser.email}"? Si tenía un QR canjeado, ese QR volverá a estar disponible.`
+      );
+      if (!confirmed) return;
+
+      try {
+        // Si el usuario había canjeado un QR verdadero, lo libera a neutro
+        if (targetUser.wonQrCode && trueQRsMap[targetUser.wonQrCode]) {
+          await db.ref(`trueQRs/${targetUser.wonQrCode}`).set({
+            code: targetUser.wonQrCode,
+            claimed: false,
+            ticketNumber: null,
+            winnerUid: null,
+            winnerName: null,
+            winnerCedula: null,
+            claimedAt: null
+          });
+        }
+
+        await db.ref(`users/${uid}`).remove();
+      } catch (err) {
+        alert("No se pudo eliminar el usuario. Revisa las reglas de tu base de datos en Firebase.");
+      }
+    }
+
+    function initAdminTools() {
+      const typeSelect = document.getElementById("qrTypeSelect");
+      const numSelect = document.getElementById("qrNumberSelect");
+
+      function populateNumbers() {
+        const max = typeSelect.value === "true" ? 30 : 70;
+        numSelect.innerHTML = "";
+        for (let i = 1; i <= max; i++) {
+          const opt = document.createElement("option");
+          opt.value = String(i).padStart(2, "0");
+          opt.textContent = typeSelect.value === "true" ? `QR Verdadero #${opt.value}` : `QR Vacío #${opt.value}`;
+          numSelect.appendChild(opt);
+        }
+        renderGeneratedQr();
+      }
+
+      typeSelect.addEventListener("change", populateNumbers);
+      numSelect.addEventListener("change", renderGeneratedQr);
+      document.getElementById("btnGenerateQr").addEventListener("click", renderGeneratedQr);
+
+      document.getElementById("btnDownloadQr").addEventListener("click", () => {
+        const canvas = document.querySelector("#qrcodeCanvas canvas");
+        if (!canvas) return;
+        const codeText = document.getElementById("generatedCodeText").textContent;
+        const link = document.createElement("a");
+        link.download = `${codeText}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+
+      document.getElementById("btnResetContest").addEventListener("click", async () => {
+        if (!db) return;
+        if (!confirm("¿Seguro que deseas reiniciar los 30 QR verdaderos a estado NEUTRO (0 canjeados)?")) return;
+        await db.ref("trueQRs").set(buildNeutralQrRegistry());
+        document.getElementById("raffleResultBanner").classList.add("hidden");
+        alert("Los 30 QR verdaderos han sido reiniciados a neutro.");
+      });
+
+      document.getElementById("btnRunRaffle").addEventListener("click", () => {
+        const finalists = Object.values(trueQRsMap).filter((q) => q.claimed);
+        const banner = document.getElementById("raffleResultBanner");
+
+        if (finalists.length === 0) {
+          alert("Aún no hay estudiantes finalistas clasificados para sortear.");
+          return;
+        }
+
+        const winner = finalists[Math.floor(Math.random() * finalists.length)];
+        banner.innerHTML = `
+          <h3>🏆 ¡GANADOR OFICIAL DE LA BECA DEL 50%!</h3>
+          <p><strong>${escapeHtml(winner.winnerName)}</strong> (C.I.: ${escapeHtml(winner.winnerCedula)}) — Ticket <strong>#CU-${String(winner.ticketNumber).padStart(2, "0")}</strong> (${winner.code})</p>
+        `;
+        banner.classList.remove("hidden");
+      });
+
+      populateNumbers();
+    }
+
+    function renderGeneratedQr() {
+      const type = document.getElementById("qrTypeSelect").value;
+      const num = document.getElementById("qrNumberSelect").value;
+      const code = type === "true" ? `CU-VERDADERO-${num}` : `CU-INTENTO-${num}`;
+
+      document.getElementById("generatedCodeText").textContent = code;
+      document.getElementById("generatedCodeDesc").textContent =
+        type === "true"
+          ? `QR Clasificatorio #${num} — Otorga pase a finalista y se bloquea tras el primer canje.`
+          : `QR Vacío #${num} — Muestra "Sigue intentándolo" y descuenta 1 oportunidad.`;
+
+      const container = document.getElementById("qrcodeCanvas");
+      container.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(container, {
+          text: code,
+          width: 170,
+          height: 170,
+          colorDark: "#0f2c59",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+    }
+
+    function renderAdminQrGrid() {
+      const grid = document.getElementById("adminQrGrid");
+      if (!grid) return;
+
+      const items = Object.values(trueQRsMap).sort((a, b) => a.code.localeCompare(b.code));
+      grid.innerHTML = items
+        .map((item) => {
+          if (item.claimed) {
+            return `
+              <div class="qr-chip used">
+                <strong>${item.code}</strong><br>
+                🔒 Canjeado (#CU-${String(item.ticketNumber).padStart(2, "0")})<br>
+                <small>${escapeHtml(item.winnerName)}</small>
+              </div>
+            `;
+          }
+          return `
+            <div class="qr-chip free">
+              <strong>${item.code}</strong><br>
+              ✅ Disponible (Neutro)
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function translateFirebaseError(code) {
+      const map = {
+        "auth/email-already-in-use": "Este correo ya está registrado. Inicia sesión.",
+        "auth/invalid-email": "El formato del correo no es válido.",
+        "auth/weak-password": "La contraseña debe tener al menos 6 caracteres.",
+        "auth/user-not-found": "No existe una cuenta con este correo.",
+        "auth/wrong-password": "Contraseña incorrecta.",
+        "auth/invalid-credential": "Correo o contraseña incorrectos."
+      };
+      return map[code] || "Ocurrió un error al autenticar. Verifica tus datos.";
+    }
+
+    initRealtimeListeners();
+    initAdminTools();
+  </script>
 </body>
 </html>

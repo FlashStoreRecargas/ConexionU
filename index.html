@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <title>Conexión U | Plataforma Estudiantil y Panel Administrativo</title>
     <style>
         /* ==================== PALETA OFICIAL CONEXIÓN U ==================== */
@@ -1138,6 +1140,7 @@
                                     <th>Cédula</th>
                                     <th>Intentos</th>
                                     <th>Estado</th>
+                                    <th>Acción</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-users-tbody"></tbody>
@@ -1228,6 +1231,29 @@
             messagingSenderId: "898303432705",
             appId: "1:898303432705:web:b7b7ad26a4a7f157b20800"
             };
+
+            firebase.initializeApp(firebaseConfig);
+            const db = firebase.database();
+
+            async function deleteStudentByEmail(email) {
+                const target = usersList.find(u => u.email === email);
+                if (!target) return;
+
+                if (!window.confirm('¿Eliminar a "' + target.name + '"?')) return;
+
+                if (target.redeemedQR) {
+                    const qrItem = qrRegistry.find(q => q.qrId === target.redeemedQR);
+                    if (qrItem) {
+                        qrItem.redeemed = false;
+                        qrItem.redeemedBy = null;
+                        await db.ref('conexionu/qrRegistry/' + qrItem.qrId).set(qrItem);
+                    }
+                }
+
+                usersList = usersList.filter(u => u.email !== email);
+                await db.ref('conexionu/users/' + target.key).remove();
+                renderUI();
+            }
             
             const ADMIN_CREDENTIALS = {
                 email: 'admin@conexionu.com',
@@ -2311,6 +2337,32 @@
                 initApp();
             }
         })();
+
+        function renderAdminUsersTable() {
+    const uTbody = document.getElementById('admin-users-tbody');
+    if (!uTbody) return;
+
+    if (!usersList || usersList.length === 0) {
+        uTbody.innerHTML = '<tr><td colspan="5" style="color:#64748B;">No hay estudiantes registrados todavía.</td></tr>';
+        return;
+    }
+
+    uTbody.innerHTML = usersList.map(u => {
+        const stBadge = u.isFinalist
+            ? '<span class="badge badge-green">Finalista ' + u.ticket + '</span>'
+            : (u.attemptsLeft === 0 ? '<span class="badge badge-red">0/3</span>' : '<span class="badge badge-cyan">Activo</span>');
+
+        return '<tr>' +
+            '<td><strong>' + u.name + '</strong><br><span style="font-size:0.72rem; color:#64748B;">' + u.email + '</span></td>' +
+            '<td style="font-family:monospace; font-size:0.78rem;">' + u.cedula + '</td>' +
+            '<td style="font-weight:700;">' + u.attemptsLeft + ' / 3</td>' +
+            '<td>' + stBadge + '</td>' +
+            '<td><button type="button" class="btn btn-danger-soft btn-xs" data-delete-user="' + u.email + '">🗑 Eliminar</button></td>' +
+        '</tr>';
+    }).join('');
+}
+
+setInterval(renderAdminUsersTable, 500);
     </script>
 </body>
 </html>

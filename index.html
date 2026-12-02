@@ -2349,19 +2349,20 @@
     const email = document.getElementById('inp-reg-email').value.trim().toLowerCase();
     const password = document.getElementById('inp-reg-pass').value;
     const key = email.replace(/[.#$\[\]\/]/g, '_');
-
     const newStudent = {
-        key: key,
-        name: name,
-        cedula: cedula,
-        career: career,
-        email: email,
-        password: password,
-        attemptsLeft: 3,
-        isFinalist: false,
-        ticket: null,
-        redeemedQR: null
+    key,
+    name,
+    cedula,
+    career,
+    email,
+    password,
+    attemptsLeft: 3,
+    isFinalist: false,
+    ticket: null,
+    redeemedQR: null
     };
+
+await db.ref('conexionu/users/' + key).set(newStudent);
 
     if (typeof usersList !== 'undefined') {
         const idx = usersList.findIndex(u => u.email === email);

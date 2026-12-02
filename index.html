@@ -2339,30 +2339,55 @@
         })();
 
         function renderAdminUsersTable() {
-    const uTbody = document.getElementById('admin-users-tbody');
-    if (!uTbody) return;
+    document.addEventListener('submit', async function (e) {
+    if (!e.target || e.target.id !== 'form-student-register') return;
+    e.preventDefault();
 
-    if (!usersList || usersList.length === 0) {
-        uTbody.innerHTML = '<tr><td colspan="5" style="color:#64748B;">No hay estudiantes registrados todavía.</td></tr>';
-        return;
+    const name = document.getElementById('inp-reg-name').value.trim();
+    const cedula = document.getElementById('inp-reg-cedula').value.trim().toUpperCase();
+    const career = document.getElementById('inp-reg-career').value;
+    const email = document.getElementById('inp-reg-email').value.trim().toLowerCase();
+    const password = document.getElementById('inp-reg-pass').value;
+    const key = email.replace(/[.#$\[\]\/]/g, '_');
+
+    const newStudent = {
+        key: key,
+        name: name,
+        cedula: cedula,
+        career: career,
+        email: email,
+        password: password,
+        attemptsLeft: 3,
+        isFinalist: false,
+        ticket: null,
+        redeemedQR: null
+    };
+
+    if (typeof usersList !== 'undefined') {
+        const idx = usersList.findIndex(u => u.email === email);
+        if (idx >= 0) usersList[idx] = newStudent;
+        else usersList.push(newStudent);
     }
 
-    uTbody.innerHTML = usersList.map(u => {
-        const stBadge = u.isFinalist
-            ? '<span class="badge badge-green">Finalista ' + u.ticket + '</span>'
-            : (u.attemptsLeft === 0 ? '<span class="badge badge-red">0/3</span>' : '<span class="badge badge-cyan">Activo</span>');
+    if (typeof db !== 'undefined' && db) {
+        await db.ref('conexionu/users/' + key).set(newStudent);
+    }
 
-        return '<tr>' +
-            '<td><strong>' + u.name + '</strong><br><span style="font-size:0.72rem; color:#64748B;">' + u.email + '</span></td>' +
-            '<td style="font-family:monospace; font-size:0.78rem;">' + u.cedula + '</td>' +
-            '<td style="font-weight:700;">' + u.attemptsLeft + ' / 3</td>' +
-            '<td>' + stBadge + '</td>' +
-            '<td><button type="button" class="btn btn-danger-soft btn-xs" data-delete-user="' + u.email + '">🗑 Eliminar</button></td>' +
-        '</tr>';
-    }).join('');
-}
+    if (typeof renderAdminUsersTable === 'function') {
+        renderAdminUsersTable();
+    }
+    if (typeof renderUI === 'function') {
+        renderUI();
+    }
+
+    e.target.reset();
+    if (typeof showToast === 'function') {
+        showToast('¡Cuenta creada con 3 oportunidades!');
+    }
+});
 
 setInterval(renderAdminUsersTable, 500);
+}
     </script>
 </body>
 </html>

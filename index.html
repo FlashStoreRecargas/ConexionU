@@ -1193,7 +1193,7 @@
             'use strict';
 
             /* =====================================================================
-               1. ALMACENAMIENTO PERSISTENTE SEGURO (localStorage + Respaldo Memoria)
+               1. ALMACENAMIENTO LOCAL DE RESPALDO
             ===================================================================== */
             const memBackup = {};
             const Store = {
@@ -1220,20 +1220,70 @@
             };
 
             /* =====================================================================
-               2. CONFIGURACIÓN DEL SISTEMA Y CREDENCIALES ADMIN
+               2. CONFIGURACIÓN DE FIREBASE Y CREDENCIALES ADMIN
             ===================================================================== */
             const firebaseConfig = {
-            apiKey: "AIzaSyD0T29PGyJHOxq_5V8ghyq_Ei82Od5Hv1o",
-            authDomain: "conexionu.firebaseapp.com",
-            databaseURL: "https://conexionu-default-rtdb.firebaseio.com",
-            projectId: "conexionu",
-            storageBucket: "conexionu.firebasestorage.app",
-            messagingSenderId: "898303432705",
-            appId: "1:898303432705:web:b7b7ad26a4a7f157b20800"
+                apiKey: "AIzaSyD0T29PGyJHOxq_5V8ghyq_Ei82Od5Hv1o",
+                authDomain: "conexionu.firebaseapp.com",
+                databaseURL: "https://conexionu-default-rtdb.firebaseio.com",
+                projectId: "conexionu",
+                storageBucket: "conexionu.firebasestorage.app",
+                messagingSenderId: "898303432705",
+                appId: "1:898303432705:web:b7b7ad26a4a7f157b20800"
             };
 
-            firebase.initializeApp(firebaseConfig);
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
             const db = firebase.database();
+
+            const ADMIN_CREDENTIALS = {
+                email: 'admin@conexionu.com',
+                user: 'admin',
+                password: 'ConexU2026*'
+            };
+
+            const MAX_ATTEMPTS = 3;
+            const KEY_USERS = 'cu_v6_users';
+            const KEY_SESSION = 'cu_v6_session';
+            const KEY_REGISTRY = 'cu_v6_registry';
+
+            function emailToKey(email) {
+                return String(email || '').trim().toLowerCase().replace(/[.#$\[\]\/]/g, '_');
+            }
+
+            function normalizeStudent(raw, fallbackKey) {
+                const item = raw || {};
+                const email = String(item.email || '').trim().toLowerCase();
+                return {
+                    key: item.key || fallbackKey || emailToKey(email),
+                    name: item.name || '',
+                    cedula: item.cedula || '',
+                    career: item.career || '',
+                    email: email,
+                    password: item.password || '',
+                    attemptsLeft: typeof item.attemptsLeft === 'number' ? item.attemptsLeft : MAX_ATTEMPTS,
+                    isFinalist: Boolean(item.isFinalist),
+                    ticket: item.ticket || null,
+                    redeemedQR: item.redeemedQR || null,
+                    scannedCodes: Array.isArray(item.scannedCodes) ? item.scannedCodes : [],
+                    history: Array.isArray(item.history) ? item.history : []
+                };
+            }
+
+            async function saveStudentToCloud(student) {
+                const clean = normalizeStudent(student);
+                await db.ref('conexionu/users/' + clean.key).set(clean);
+            }
+
+            async function saveQrToCloud(qrItem) {
+                await db.ref('conexionu/qrRegistry/' + qrItem.qrId).set({
+                    qrId: qrItem.qrId,
+                    num: qrItem.num,
+                    redeemed: Boolean(qrItem.redeemed),
+                    redeemedBy: qrItem.redeemedBy || null
+                });
+            }
 
             async function deleteStudentByEmail(email) {
                 const target = usersList.find(u => u.email === email);
@@ -1246,25 +1296,51 @@
                     if (qrItem) {
                         qrItem.redeemed = false;
                         qrItem.redeemedBy = null;
-                        await db.ref('conexionu/qrRegistry/' + qrItem.qrId).set(qrItem);
+                        await saveQrToCloud(qrItem);
                     }
                 }
 
+                const key = target.key || emailToKey(target.email);
                 usersList = usersList.filter(u => u.email !== email);
-                await db.ref('conexionu/users/' + target.key).remove();
+                if (sessionData && sessionData.role === 'student' && sessionData.email === email) {
+                    sessionData = null;
+                }
+                saveAppState();
+                await db.ref('conexionu/users/' + key).remove();
                 renderUI();
+                showToast('Estudiante eliminado correctamente.');
             }
-            
-            const ADMIN_CREDENTIALS = {
-                email: 'admin@conexionu.com',
-                user: 'admin',
-                password: 'ConexU2026*'
-            };
 
-            const MAX_ATTEMPTS = 3;
-            const KEY_USERS = 'cu_v6_users';
-            const KEY_SESSION = 'cu_v6_session';
-            const KEY_REGISTRY = 'cu_v6_registry';
+            function initFirebaseListeners() {
+                db.ref('conexionu/qrRegistry').on('value', (snap) => {
+                    const val = snap.val();
+                    if (!val) return;
+                    qrRegistry = qrRegistry.map(defItem => val[defItem.qrId] ? {
+                        qrId: defItem.qrId,
+                        num: defItem.num,
+                        redeemed: Boolean(val[defItem.qrId].redeemed),
+                        redeemedBy: val[defItem.qrId].redeemedBy || null
+                    } : defItem);
+                    saveAppState();
+                    renderUI();
+                });
+
+                db.ref('conexionu/users').on('value', (snap) => {
+                    const val = snap.val();
+                    usersList = val ? Object.keys(val).map(k => normalizeStudent(val[k], k)) : [];
+
+                    if (sessionData && sessionData.role === 'student') {
+                        const stillExists = usersList.some(u => u.email === sessionData.email);
+                        if (!stillExists) {
+                            sessionData = null;
+                            showToast('Tu cuenta fue eliminada por un administrador.');
+                        }
+                    }
+
+                    saveAppState();
+                    renderUI();
+                });
+            }
 
             function buildDefaultRegistry() {
                 const arr = [];
@@ -1284,7 +1360,7 @@
                3. ESTADO DE LA APLICACIÓN
             ===================================================================== */
             let usersList = [];
-            let sessionData = null; // { role: 'student' | 'admin', email: string }
+            let sessionData = null;
             let qrRegistry = [];
             let activeGeneratedCode = 'CU-VERDADERO-01';
             let cameraStream = null;
@@ -1293,7 +1369,8 @@
             function loadAppState() {
                 try {
                     const uRaw = Store.get(KEY_USERS);
-                    usersList = uRaw ? JSON.parse(uRaw) : [];
+                    const parsed = uRaw ? JSON.parse(uRaw) : [];
+                    usersList = Array.isArray(parsed) ? parsed.map(u => normalizeStudent(u)) : [];
                 } catch (e) {
                     usersList = [];
                 }
@@ -1349,13 +1426,10 @@
                     stopCameraStream();
                 }
 
-                const panels = document.querySelectorAll('.view-panel');
-                panels.forEach(p => p.classList.remove('is-active'));
+                document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('is-active'));
 
                 const target = document.getElementById('panel-' + viewName);
-                if (target) {
-                    target.classList.add('is-active');
-                }
+                if (target) target.classList.add('is-active');
 
                 document.querySelectorAll('[data-nav]').forEach(btn => {
                     if (btn.classList.contains('nav-btn') || btn.classList.contains('mob-btn')) {
@@ -1398,10 +1472,8 @@
             }
 
             /* =====================================================================
-               5. CODIFICADOR QR AUTÓNOMO EN CANVAS (100% OFFLINE Y ESCANEABLE)
+               5. CODIFICADOR QR AUTÓNOMO EN CANVAS
             ===================================================================== */
-            // Implementación ligera de matriz QR Versión 2 (25x25) con corrección de errores
-            // Permite generar códigos QR reales escaneables por teléfonos sin internet
             function drawQRCodeOnCanvas(canvas, text) {
                 if (!canvas) return;
                 const ctx = canvas.getContext('2d');
@@ -1409,7 +1481,6 @@
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(0, 0, size, size);
 
-                // Codificación Byte Mode QR V2-L (capacidad hasta 32 bytes)
                 const modules = generateQRMatrixV2(text);
                 const count = modules.length;
                 const quiet = 2;
@@ -1431,7 +1502,7 @@
             }
 
             function generateQRMatrixV2(str) {
-                const N = 25; // QR Version 2 = 25x25
+                const N = 25;
                 const grid = Array.from({ length: N }, () => Array(N).fill(null));
                 const isFunc = Array.from({ length: N }, () => Array(N).fill(false));
 
@@ -1452,7 +1523,6 @@
                 placeFinder(0, N - 7);
                 placeFinder(N - 7, 0);
 
-                // Alignment pattern at (16, 16) for V2
                 for (let r = -2; r <= 2; r++) {
                     for (let c = -2; c <= 2; c++) {
                         const rr = 16 + r, cc = 16 + c;
@@ -1462,7 +1532,6 @@
                     }
                 }
 
-                // Timing patterns
                 for (let i = 8; i < N - 8; i++) {
                     grid[6][i] = i % 2 === 0 ? 1 : 0;
                     isFunc[6][i] = true;
@@ -1470,7 +1539,6 @@
                     isFunc[i][6] = true;
                 }
 
-                // Dark module & reserve format info
                 grid[N - 8][8] = 1;
                 isFunc[N - 8][8] = true;
                 for (let i = 0; i < 9; i++) {
@@ -1484,7 +1552,6 @@
                     isFunc[N - 1 - i][8] = true;
                 }
 
-                // Encode data bytes (Byte mode 0100, max 32 chars in V2-L = 34 data codewords)
                 const rawBytes = [];
                 for (let i = 0; i < Math.min(str.length, 32); i++) {
                     rawBytes.push(str.charCodeAt(i) & 0xFF);
@@ -1493,10 +1560,10 @@
                 function pushBits(val, len) {
                     for (let b = len - 1; b >= 0; b--) bitStream.push((val >> b) & 1);
                 }
-                pushBits(0b0100, 4); // Byte mode
+                pushBits(0b0100, 4);
                 pushBits(rawBytes.length, 8);
                 rawBytes.forEach(b => pushBits(b, 8));
-                pushBits(0, 4); // Terminator
+                pushBits(0, 4);
                 while (bitStream.length % 8 !== 0) bitStream.push(0);
 
                 const dataCodewords = [];
@@ -1512,14 +1579,12 @@
                     pIdx++;
                 }
 
-                // Reed-Solomon 10 EC codewords for V2-L (34 data + 10 EC = 44 total)
                 const ecCodewords = computeRS(dataCodewords, 10);
                 const allCodewords = dataCodewords.concat(ecCodewords);
                 const finalBits = [];
                 allCodewords.forEach(cw => pushBitsTo(finalBits, cw, 8));
-                for (let i = 0; i < 7; i++) finalBits.push(0); // V2 remainder bits
+                for (let i = 0; i < 7; i++) finalBits.push(0);
 
-                // Place data bits zig-zag with Mask 0 ((r + c) % 2 === 0)
                 let bitIdx = 0;
                 let upward = true;
                 for (let col = N - 1; col >= 1; col -= 2) {
@@ -1538,7 +1603,6 @@
                     upward = !upward;
                 }
 
-                // Format info for ECC Level L (01) + Mask 0 (000) => 111011111000100
                 const fmtBits = [1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0];
                 const coords1 = [
                     [8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],
@@ -1561,7 +1625,6 @@
             }
 
             function computeRS(data, ecCount) {
-                // GF(256) with primitive polynomial 0x11D
                 const exp = new Array(512);
                 const log = new Array(256);
                 let x = 1;
@@ -1578,7 +1641,6 @@
                     return exp[log[a] + log[b]];
                 }
 
-                // Generator polynomial of degree 10
                 let gen = [1];
                 for (let i = 0; i < ecCount; i++) {
                     const next = new Array(gen.length + 1).fill(0);
@@ -1605,9 +1667,9 @@
             }
 
             /* =====================================================================
-               6. LÓGICA DE VALIDACIÓN DE QR (30 VERDADEROS ÚNICOS + 70 INTENTOS)
+               6. VALIDACIÓN DE QR Y SINCRONIZACIÓN CON FIREBASE
             ===================================================================== */
-            function validateScannedQR(rawText) {
+            async function validateScannedQR(rawText) {
                 const student = getLoggedStudent();
                 if (!student) {
                     showModal('🔒', 'Acceso Requerido', 'Inicia Sesión', 'Debes iniciar sesión con tu cuenta estudiantil antes de escanear un código QR.');
@@ -1627,7 +1689,6 @@
                 const code = String(rawText || '').trim().toUpperCase();
                 const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-                // 1. Verificar si es uno de los 30 QR Verdaderos
                 const trueEntry = qrRegistry.find(item => item.qrId === code);
                 if (trueEntry) {
                     if (trueEntry.redeemed) {
@@ -1641,7 +1702,6 @@
                         return;
                     }
 
-                    // Canje válido
                     const claimedTotal = qrRegistry.filter(q => q.redeemed).length;
                     const ticketCode = '#CU-' + String(claimedTotal + 1).padStart(2, '0');
 
@@ -1668,6 +1728,7 @@
                     });
 
                     saveAppState();
+                    await Promise.all([saveQrToCloud(trueEntry), saveStudentToCloud(student)]);
                     renderUI();
                     showModal(
                         '🎉',
@@ -1678,7 +1739,6 @@
                     return;
                 }
 
-                // 2. Verificar si es uno de los 70 QR "Sigue intentándolo"
                 const isEmptyQR = /^CU-INTENTO-(0[1-9]|[1-6][0-9]|70)$/.test(code);
                 if (isEmptyQR) {
                     if (student.scannedCodes.includes(code)) {
@@ -1697,6 +1757,7 @@
                     });
 
                     saveAppState();
+                    await saveStudentToCloud(student);
                     renderUI();
 
                     if (student.attemptsLeft > 0) {
@@ -1717,7 +1778,6 @@
                     return;
                 }
 
-                // 3. Código QR ajeno al sistema
                 showModal(
                     '⚠️',
                     'QR No Reconocido',
@@ -1727,7 +1787,7 @@
             }
 
             /* =====================================================================
-               7. CÁMARA ÓPTICA PARA ESCANEO REAL
+               7. CÁMARA ÓPTICA
             ===================================================================== */
             async function toggleCameraStream() {
                 const student = getLoggedStudent();
@@ -1812,7 +1872,7 @@
             }
 
             /* =====================================================================
-               8. PANEL ADMINISTRADOR: GENERADOR QR, DESCARGA PNG Y SORTEO
+               8. PANEL ADMINISTRADOR
             ===================================================================== */
             function populateAdminSelectors() {
                 const trueSelect = document.getElementById('admin-true-number');
@@ -1865,7 +1925,7 @@
                     if (trueItem.redeemed) {
                         badgeEl.className = 'badge badge-red';
                         badgeEl.textContent = 'QR VERDADERO • YA CANJEADO';
-                        descEl.textContent = 'Canjeado por ' + trueItem.redeemedBy.name + ' (' + trueItem.redeemedBy.ticket + '). Si alguien más lo escanea dirá "Este QR ya fue canjeado".';
+                        descEl.textContent = 'Canjeado por ' + trueItem.redeemedBy.name + ' (' + trueItem.redeemedBy.ticket + ').';
                     } else {
                         badgeEl.className = 'badge badge-green';
                         badgeEl.textContent = 'QR VERDADERO • DISPONIBLE';
@@ -1926,7 +1986,6 @@
                 const student = getLoggedStudent();
                 const admin = isAdminLogged();
 
-                // 1. Indicadores Globales
                 const heroSlots = document.getElementById('hero-free-slots');
                 const heroBar = document.getElementById('hero-slots-bar');
                 if (heroSlots) heroSlots.textContent = freeCount;
@@ -1935,7 +1994,6 @@
                 const scannerSlots = document.getElementById('scanner-slots-badge');
                 if (scannerSlots) scannerSlots.textContent = 'Cupos: ' + freeCount + ' / 30';
 
-                // 2. Navegación y Header
                 const navAdminDesk = document.getElementById('nav-admin-desktop');
                 const navAdminMob = document.getElementById('nav-admin-mobile');
                 const headerDot = document.getElementById('header-dot');
@@ -1962,7 +2020,6 @@
                     if (headerPill) headerPill.setAttribute('data-nav', 'cuenta');
                 }
 
-                // 3. Vista Escáner
                 const scanGuestBanner = document.getElementById('scanner-guest-banner');
                 const scanBlockedCard = document.getElementById('scanner-blocked-card');
                 const scanActiveArea = document.getElementById('scanner-active-area');
@@ -2000,7 +2057,6 @@
                     }
                 }
 
-                // 4. Vista Cuenta (Invitado vs Estudiante Logueado)
                 const authGuest = document.getElementById('auth-guest-wrapper');
                 const authStudent = document.getElementById('auth-student-logged');
 
@@ -2031,7 +2087,6 @@
                         finCard.classList.add('is-hidden');
                     }
 
-                    // Barras de intentos
                     const barsEl = document.getElementById('cred-tries-bars');
                     barsEl.innerHTML = '';
                     for (let i = 1; i <= 3; i++) {
@@ -2042,7 +2097,6 @@
                         barsEl.appendChild(bar);
                     }
 
-                    // Historial
                     const histEl = document.getElementById('cred-scan-history');
                     if (!student.history || student.history.length === 0) {
                         histEl.innerHTML = '<p style="font-size: 0.84rem; color: #64748B;">Aún no has escaneado ningún código QR.</p>';
@@ -2062,7 +2116,6 @@
                     renderSavedAccountsList();
                 }
 
-                // 5. Vista Panel Administrador
                 if (admin) {
                     renderAdminDashboard(freeCount, usedCount);
                 }
@@ -2072,7 +2125,7 @@
                 const box = document.getElementById('saved-accounts-container');
                 if (!box) return;
                 if (usersList.length === 0) {
-                    box.innerHTML = '<div style="background: rgba(255,255,255,0.08); padding: 14px; border-radius: 14px; font-size: 0.82rem; color: #CBD5E1;">Aún no hay cuentas estudiantiles registradas en este dispositivo. Usa la pestaña "Registrarse" para crear una.</div>';
+                    box.innerHTML = '<div style="background: rgba(255,255,255,0.08); padding: 14px; border-radius: 14px; font-size: 0.82rem; color: #CBD5E1;">Aún no hay cuentas estudiantiles registradas. Usa la pestaña "Registrarse" para crear una.</div>';
                     return;
                 }
                 box.innerHTML = usersList.map(u => {
@@ -2093,7 +2146,6 @@
                 populateAdminSelectors();
                 updateAdminQRPreview();
 
-                // Grid 01..30
                 const gridEl = document.getElementById('admin-30-grid');
                 if (gridEl) {
                     gridEl.innerHTML = qrRegistry.map(item => {
@@ -2104,7 +2156,6 @@
                     }).join('');
                 }
 
-                // Tabla Finalistas
                 const finalists = qrRegistry.filter(q => q.redeemed && q.redeemedBy);
                 const fCount = document.getElementById('admin-finalists-count');
                 const fTbody = document.getElementById('admin-finalists-tbody');
@@ -2119,6 +2170,28 @@
                                 '<td style="font-family:monospace; font-size:0.78rem;">' + f.qrId + '</td>' +
                                 '<td><strong>' + d.name + '</strong><br><span style="font-size:0.72rem; color:#64748B;">' + d.cedula + '</span></td>' +
                                 '<td style="font-size:0.78rem;">' + d.time + '</td></tr>';
+                        }).join('');
+                    }
+                }
+
+                const uCount = document.getElementById('admin-users-count');
+                const uTbody = document.getElementById('admin-users-tbody');
+                if (uCount) uCount.textContent = usersList.length;
+                if (uTbody) {
+                    if (usersList.length === 0) {
+                        uTbody.innerHTML = '<tr><td colspan="5" style="color:#64748B;">No hay estudiantes registrados todavía.</td></tr>';
+                    } else {
+                        uTbody.innerHTML = usersList.map(u => {
+                            const stBadge = u.isFinalist
+                                ? '<span class="badge badge-green">Finalista ' + u.ticket + '</span>'
+                                : (u.attemptsLeft === 0 ? '<span class="badge badge-red">0/3</span>' : '<span class="badge badge-cyan">Activo</span>');
+                            return '<tr>' +
+                                '<td><strong>' + u.name + '</strong><br><span style="font-size:0.72rem; color:#64748B;">' + u.email + '</span></td>' +
+                                '<td style="font-family:monospace; font-size:0.78rem;">' + u.cedula + '</td>' +
+                                '<td style="font-weight:700;">' + u.attemptsLeft + ' / 3</td>' +
+                                '<td>' + stBadge + '</td>' +
+                                '<td><button type="button" class="btn btn-danger-soft" style="padding:5px 10px; font-size:0.74rem;" data-delete-user="' + u.email + '">🗑 Eliminar</button></td>' +
+                            '</tr>';
                         }).join('');
                     }
                 }
@@ -2150,10 +2223,9 @@
             }
 
             /* =====================================================================
-               11. DELEGACIÓN GLOBAL DE CLICS Y FORMULARIOS (100% CONFIABLE)
+               11. DELEGACIÓN GLOBAL DE CLICS Y FORMULARIOS
             ===================================================================== */
-            document.addEventListener('click', function (e) {
-                // 1. Navegación entre vistas ([data-nav])
+            document.addEventListener('click', async function (e) {
                 const navTarget = e.target.closest('[data-nav]');
                 if (navTarget) {
                     e.preventDefault();
@@ -2161,7 +2233,6 @@
                     return;
                 }
 
-                // 2. Cambio de pestaña dentro de Mi Cuenta ([data-authmode])
                 const authModeTarget = e.target.closest('[data-authmode]');
                 if (authModeTarget) {
                     e.preventDefault();
@@ -2169,7 +2240,6 @@
                     return;
                 }
 
-                // 3. Acceso rápido a cuenta guardada ([data-quicklogin])
                 const quickBtn = e.target.closest('[data-quicklogin]');
                 if (quickBtn) {
                     e.preventDefault();
@@ -2184,7 +2254,13 @@
                     return;
                 }
 
-                // 4. Selección de QR en la cuadrícula 01..30 del Panel Admin
+                const delUserBtn = e.target.closest('[data-delete-user]');
+                if (delUserBtn) {
+                    e.preventDefault();
+                    deleteStudentByEmail(delUserBtn.getAttribute('data-delete-user'));
+                    return;
+                }
+
                 const selectQrBtn = e.target.closest('[data-selectqr]');
                 if (selectQrBtn) {
                     e.preventDefault();
@@ -2197,7 +2273,6 @@
                     return;
                 }
 
-                // 5. Acciones específicas ([data-action])
                 const actionTarget = e.target.closest('[data-action]');
                 if (actionTarget) {
                     e.preventDefault();
@@ -2225,6 +2300,10 @@
                         const rBanner = document.getElementById('admin-raffle-result');
                         if (rBanner) rBanner.classList.add('is-hidden');
                         saveAppState();
+                        await Promise.all([
+                            ...qrRegistry.map(q => saveQrToCloud(q)),
+                            ...usersList.map(u => saveStudentToCloud(u))
+                        ]);
                         renderUI();
                         showToast('Sistema reiniciado a estado inicial.');
                     } else if (act === 'logout') {
@@ -2249,19 +2328,35 @@
                 }
             });
 
-            document.addEventListener('submit', function (e) {
-                // Login Estudiante
+            document.addEventListener('submit', async function (e) {
+                // 1. Login Estudiante (busca local y en Firebase si es otro dispositivo)
                 if (e.target && e.target.id === 'form-student-login') {
                     e.preventDefault();
                     const idVal = document.getElementById('inp-login-user').value.trim().toLowerCase();
                     const passVal = document.getElementById('inp-login-pass').value;
-                    const found = usersList.find(u =>
+
+                    let found = usersList.find(u =>
                         (u.email.toLowerCase() === idVal || u.cedula.toLowerCase() === idVal) && u.password === passVal
                     );
+
+                    if (!found) {
+                        try {
+                            const snap = await db.ref('conexionu/users').once('value');
+                            const val = snap.val();
+                            if (val) {
+                                usersList = Object.keys(val).map(k => normalizeStudent(val[k], k));
+                                found = usersList.find(u =>
+                                    (u.email.toLowerCase() === idVal || u.cedula.toLowerCase() === idVal) && u.password === passVal
+                                );
+                            }
+                        } catch (err) {}
+                    }
+
                     if (!found) {
                         showToast('Credenciales incorrectas o cuenta no registrada.');
                         return;
                     }
+
                     sessionData = { role: 'student', email: found.email };
                     saveAppState();
                     renderUI();
@@ -2269,7 +2364,7 @@
                     return;
                 }
 
-                // Registro Estudiante
+                // 2. Registro Estudiante (guarda en Firebase y localmente)
                 if (e.target && e.target.id === 'form-student-register') {
                     e.preventDefault();
                     const name = document.getElementById('inp-reg-name').value.trim();
@@ -2278,13 +2373,22 @@
                     const email = document.getElementById('inp-reg-email').value.trim().toLowerCase();
                     const password = document.getElementById('inp-reg-pass').value;
 
+                    try {
+                        const snap = await db.ref('conexionu/users').once('value');
+                        const val = snap.val();
+                        if (val) {
+                            usersList = Object.keys(val).map(k => normalizeStudent(val[k], k));
+                        }
+                    } catch (err) {}
+
                     const exists = usersList.some(u => u.email === email || u.cedula === cedula);
                     if (exists) {
                         showToast('Ya existe una cuenta registrada con ese correo o cédula.');
                         return;
                     }
 
-                    const newStudent = {
+                    const newStudent = normalizeStudent({
+                        key: emailToKey(email),
                         name: name,
                         cedula: cedula,
                         career: career,
@@ -2296,18 +2400,19 @@
                         redeemedQR: null,
                         scannedCodes: [],
                         history: []
-                    };
+                    });
 
                     usersList.push(newStudent);
                     sessionData = { role: 'student', email: newStudent.email };
                     saveAppState();
+                    await saveStudentToCloud(newStudent);
                     e.target.reset();
                     renderUI();
-                    showToast('¡Cuenta creada! Tienes 3 oportunidades activas.');
+                    showToast('¡Cuenta creada y sincronizada! Tienes 3 oportunidades activas.');
                     return;
                 }
 
-                // Login Administrador
+                // 3. Login Administrador
                 if (e.target && e.target.id === 'form-admin-login') {
                     e.preventDefault();
                     const userVal = document.getElementById('inp-admin-user').value.trim().toLowerCase();
@@ -2325,9 +2430,9 @@
                 }
             });
 
-            // Arranque inmediato (funciona aunque DOMContentLoaded ya haya ocurrido)
             function initApp() {
                 loadAppState();
+                initFirebaseListeners();
                 renderUI();
             }
 
@@ -2337,58 +2442,6 @@
                 initApp();
             }
         })();
-
-        function renderAdminUsersTable() {
-    document.addEventListener('submit', async function (e) {
-    if (!e.target || e.target.id !== 'form-student-register') return;
-    e.preventDefault();
-
-    const name = document.getElementById('inp-reg-name').value.trim();
-    const cedula = document.getElementById('inp-reg-cedula').value.trim().toUpperCase();
-    const career = document.getElementById('inp-reg-career').value;
-    const email = document.getElementById('inp-reg-email').value.trim().toLowerCase();
-    const password = document.getElementById('inp-reg-pass').value;
-    const key = email.replace(/[.#$\[\]\/]/g, '_');
-    const newStudent = {
-    key,
-    name,
-    cedula,
-    career,
-    email,
-    password,
-    attemptsLeft: 3,
-    isFinalist: false,
-    ticket: null,
-    redeemedQR: null
-    };
-
-await db.ref('conexionu/users/' + key).set(newStudent);
-
-    if (typeof usersList !== 'undefined') {
-        const idx = usersList.findIndex(u => u.email === email);
-        if (idx >= 0) usersList[idx] = newStudent;
-        else usersList.push(newStudent);
-    }
-
-    if (typeof db !== 'undefined' && db) {
-        await db.ref('conexionu/users/' + key).set(newStudent);
-    }
-
-    if (typeof renderAdminUsersTable === 'function') {
-        renderAdminUsersTable();
-    }
-    if (typeof renderUI === 'function') {
-        renderUI();
-    }
-
-    e.target.reset();
-    if (typeof showToast === 'function') {
-        showToast('¡Cuenta creada con 3 oportunidades!');
-    }
-});
-
-setInterval(renderAdminUsersTable, 500);
-}
     </script>
 </body>
 </html>

@@ -638,10 +638,10 @@
                 <div class="grid-2" style="align-items: center;">
                     <div>
                         <span class="badge" style="background: rgba(255,255,255,0.18); color: #E0F7FA; margin-bottom: 14px;">
-                            100 QR Ocultos • 30 Verdaderos • 1 Beca del 50%
+                            50 QR Ocultos • 15 Verdaderos • 1 Beca del 50%
                         </span>
                         <h1 style="font-size: 1.85rem; font-weight: 900; line-height: 1.2; margin-bottom: 12px;">
-                            Escanea 1 de los 30 QR verdaderos y participa por <span style="color: #7DD3FC;">1 Beca del 50%</span>
+                            Escanea 1 de los 15 QR verdaderos y participa por <span style="color: #7DD3FC;">1 Beca del 50%</span>
                         </h1>
                         <p style="font-size: 0.92rem; color: #E2E8F0; margin-bottom: 20px;">
                             Crea tu cuenta estudiantil, utiliza tus <strong>3 oportunidades</strong> para escanear los códigos QR ubicados en la institución y clasifica al sorteo de <strong>una beca del 50%</strong> en nuestros talleres prácticos.
@@ -663,7 +663,7 @@
                         </div>
                         <div style="margin: 12px 0;">
                             <span id="hero-free-slots" style="font-size: 3rem; font-weight: 900; color: #38BDF8; line-height: 1;">30</span>
-                            <span style="font-size: 1.1rem; font-weight: 700; color: #CBD5E1;"> / 30 QR verdaderos</span>
+                            <span style="font-size: 1.1rem; font-weight: 700; color: #CBD5E1;"> / 15 QR verdaderos</span>
                         </div>
                         <p style="font-size: 0.8rem; color: #CBD5E1; margin-bottom: 14px;">
                             Cada QR verdadero es único e irrepetible. Una vez canjeado por un estudiante, queda invalidado en todo el sistema.
@@ -688,7 +688,7 @@
                     <span class="badge badge-cyan" style="margin-bottom: 10px;">Regla 2</span>
                     <h3 style="font-size: 1.02rem; font-weight: 800; color: #0F2C59; margin-bottom: 6px;">3 Oportunidades Máximo</h3>
                     <p style="font-size: 0.85rem; color: #475569;">
-                        Hay <strong>70 QR de "Sigue intentándolo"</strong> (sin premio) y <strong>30 QR verdaderos</strong>. Cada estudiante tiene máximo 3 intentos.
+                        Hay <strong>35 QR de falsos</strong> (sin premio) y <strong>15 QR verdaderos</strong>. Cada estudiante tiene máximo 3 intentos.
                     </p>
                 </div>
                 <div class="card">
@@ -712,7 +712,7 @@
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <span class="badge badge-navy" id="scanner-attempts-badge">Intentos: Inicia sesión</span>
-                    <span class="badge badge-green" id="scanner-slots-badge">Cupos: 30 / 30</span>
+                    <span class="badge badge-green" id="scanner-slots-badge">Cupos: 15 / 15</span>
                 </div>
             </div>
 
@@ -967,7 +967,7 @@
                 <span class="badge badge-cyan" style="margin-bottom: 4px;">Formación Práctica • Equipo Conexión U</span>
                 <h2 style="font-size: 1.5rem; font-weight: 900; color: #0F2C59;">Talleres Aplicables a la Beca del 50%</h2>
                 <p style="font-size: 0.86rem; color: #475569; margin-top: 4px;">
-                    El ganador entre los 30 estudiantes clasificados recibirá una <strong>beca del 50% de descuento</strong> aplicable a cualquiera de estos talleres dictados por el equipo.
+                    El ganador entre los 15 estudiantes clasificados recibirá una <strong>beca del 50% de descuento</strong> aplicable a cualquiera de estos talleres dictados por el equipo.
                 </p>
             </div>
 
@@ -1008,7 +1008,7 @@
                 <div>
                     <span class="badge" style="background: rgba(255,255,255,0.2); color: #E0F7FA; margin-bottom: 6px;">🛡️ Sesión de Administrador Activa</span>
                     <h2 style="font-size: 1.45rem; font-weight: 900;">Panel de Control y Generador de QR</h2>
-                    <p style="font-size: 0.84rem; color: #E2E8F0;">Genera códigos QR válidos para imprimir, supervisa el inventario de 30 cupos y realiza el sorteo de la beca.</p>
+                    <p style="font-size: 0.84rem; color: #E2E8F0;">Genera códigos QR válidos para imprimir, supervisa el inventario de 15 cupos y realiza el sorteo de la beca.</p>
                 </div>
                 <div style="display: flex; flex-wrap: wrap; gap: 8px;">
                     <button type="button" class="btn btn-turquoise" data-action="admin-raffle">
@@ -1042,18 +1042,18 @@
                     <div class="form-group">
                         <label class="form-label" for="admin-qr-type">Tipo de Código QR a Generar</label>
                         <select id="admin-qr-type" class="form-input">
-                            <option value="true">QR Verdadero Clasificatorio (01 al 30)</option>
-                            <option value="empty">QR "Sigue Intentándolo" (01 al 70)</option>
+                            <option value="true">QR Verdadero Clasificatorio (01 al 15)</option>
+                            <option value="empty">QR "Sigue Intentándolo" (01 al 35)</option>
                         </select>
                     </div>
 
                     <div class="form-group" id="admin-true-select-wrap">
-                        <label class="form-label" for="admin-true-number">Seleccionar Número de QR Verdadero (01 - 30)</label>
+                        <label class="form-label" for="admin-true-number">Seleccionar Número de QR Verdadero (01 - 15)</label>
                         <select id="admin-true-number" class="form-input"></select>
                     </div>
 
                     <div class="form-group is-hidden" id="admin-empty-select-wrap">
-                        <label class="form-label" for="admin-empty-number">Seleccionar Número de QR "Sigue Intentándolo" (01 - 70)</label>
+                        <label class="form-label" for="admin-empty-number">Seleccionar Número de QR "Sigue Intentándolo" (01 - 35)</label>
                         <select id="admin-empty-number" class="form-input"></select>
                     </div>
 
@@ -1084,11 +1084,11 @@
             <div class="card" style="margin-bottom: 20px;">
                 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
                     <div>
-                        <h3 style="font-size: 1.08rem; font-weight: 800; color: #0F2C59;">Inventario de los 30 QR Verdaderos (01 al 30)</h3>
+                        <h3 style="font-size: 1.08rem; font-weight: 800; color: #0F2C59;">Inventario de los 15 QR Verdaderos (01 al 15)</h3>
                         <p style="font-size: 0.8rem; color: #64748B;">Haz clic en cualquier número para cargarlo en el generador y ver quién lo canjeó.</p>
                     </div>
                     <div style="display: flex; gap: 8px;">
-                        <span id="admin-free-pill" class="badge badge-green">30 Disponibles</span>
+                        <span id="admin-free-pill" class="badge badge-green">15 Disponibles</span>
                         <span id="admin-used-pill" class="badge badge-red">0 Canjeados</span>
                     </div>
                 </div>
@@ -1100,7 +1100,7 @@
                 <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                         <h3 style="font-size: 1.05rem; font-weight: 800; color: #0F2C59;">Finalistas Clasificados (Beca 50%)</h3>
-                        <span class="badge badge-navy" id="admin-finalists-count">0 / 30</span>
+                        <span class="badge badge-navy" id="admin-finalists-count">0 / 15</span>
                     </div>
                 </div>
                 <div id="admin-30-grid" class="qr-grid-30"></div>
@@ -1111,7 +1111,7 @@
                 <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                         <h3 style="font-size: 1.05rem; font-weight: 800; color: #0F2C59;">Finalistas Clasificados (Beca 50%)</h3>
-                        <span class="badge badge-navy" id="admin-finalists-count">12 / 30</span>
+                        <span class="badge badge-navy" id="admin-finalists-count">12 / 15</span>
                     </div>
                     <div class="table-scroll">
                         <table class="cu-table">
@@ -1345,7 +1345,7 @@
 
             function buildDefaultRegistry() {
                 const arr = [];
-                for (let i = 1; i <= 30; i++) {
+                for (let i = 1; i <= 15; i++) {
                     const id = 'CU-VERDADERO-' + String(i).padStart(2, '0');
                     arr.push({
                         qrId: id,
@@ -1379,7 +1379,7 @@
                 try {
                     const rRaw = Store.get(KEY_REGISTRY);
                     qrRegistry = rRaw ? JSON.parse(rRaw) : buildDefaultRegistry();
-                    if (!Array.isArray(qrRegistry) || qrRegistry.length !== 30) {
+                    if (!Array.isArray(qrRegistry) || qrRegistry.length !== 15) {
                         qrRegistry = buildDefaultRegistry();
                     }
                 } catch (e) {
@@ -1740,7 +1740,7 @@
                     return;
                 }
 
-                const isEmptyQR = /^CU-INTENTO-(0[1-9]|[1-6][0-9]|70)$/.test(code);
+                const isEmptyQR = /^CU-INTENTO-(0[1-9]|[12][0-9]|3[0-5])$/.test(code);
                 if (isEmptyQR) {
                     if (student.scannedCodes.includes(code)) {
                         showToast('Ya habías escaneado este mismo QR (' + code + '). Busca uno diferente.');
@@ -1915,7 +1915,7 @@
                 trueSelect.value = activeGeneratedCode.startsWith('CU-VERDADERO') ? activeGeneratedCode : 'CU-VERDADERO-01';
 
                 let emptyOpts = '';
-                for (let i = 1; i <= 70; i++) {
+                for (let i = 1; i <= 35; i++) {
                     const code = 'CU-INTENTO-' + String(i).padStart(2, '0');
                     emptyOpts += '<option value="' + code + '">' + code + ' (Sigue intentándolo)</option>';
                 }
@@ -2011,17 +2011,17 @@
             ===================================================================== */
             function renderUI() {
                 const freeCount = qrRegistry.filter(q => !q.redeemed).length;
-                const usedCount = 30 - freeCount;
+                const usedCount = 15 - freeCount;
                 const student = getLoggedStudent();
                 const admin = isAdminLogged();
 
                 const heroSlots = document.getElementById('hero-free-slots');
                 const heroBar = document.getElementById('hero-slots-bar');
                 if (heroSlots) heroSlots.textContent = freeCount;
-                if (heroBar) heroBar.style.width = Math.round((usedCount / 30) * 100) + '%';
+                if (heroBar) heroBar.style.width = Math.round((usedCount / 15) * 100) + '%';
 
                 const scannerSlots = document.getElementById('scanner-slots-badge');
-                if (scannerSlots) scannerSlots.textContent = 'Cupos: ' + freeCount + ' / 30';
+                if (scannerSlots) scannerSlots.textContent = 'Cupos: ' + freeCount + ' / 15';
 
                 const navAdminDesk = document.getElementById('nav-admin-desktop');
                 const navAdminMob = document.getElementById('nav-admin-mobile');

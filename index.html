@@ -1757,7 +1757,7 @@
                             '🔄',
                             'QR Válido • Sin Premio',
                             '¡Sigue intentándolo!',
-                            'Este código (' + code + ') pertenece a los 70 QR sin premio. Te quedan ' + student.attemptsLeft + ' de 3 oportunidades.'
+                            'Este código (' + code + ') pertenece a los 35 QR sin premio. Te quedan ' + student.attemptsLeft + ' de 3 oportunidades.'
                         );
                     } else {
                         showModal(
@@ -2179,10 +2179,10 @@
                 const finalists = qrRegistry.filter(q => q.redeemed && q.redeemedBy);
                 const fCount = document.getElementById('admin-finalists-count');
                 const fTbody = document.getElementById('admin-finalists-tbody');
-                if (fCount) fCount.textContent = finalists.length + ' / 30';
+                if (fCount) fCount.textContent = finalists.length + ' / 15';
                 if (fTbody) {
                     if (finalists.length === 0) {
-                        fTbody.innerHTML = '<tr><td colspan="4" style="color:#64748B;">Ningún QR verdadero ha sido canjeado todavía (30/30 disponibles).</td></tr>';
+                        fTbody.innerHTML = '<tr><td colspan="4" style="color:#64748B;">Ningún QR verdadero ha sido canjeado todavía (15/15 disponibles).</td></tr>';
                     } else {
                         fTbody.innerHTML = finalists.map(f => {
                             const d = f.redeemedBy;

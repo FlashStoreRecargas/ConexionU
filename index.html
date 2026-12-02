@@ -581,6 +581,7 @@
             border-bottom: 1px solid #F1F5F9;
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 </head>
 <body>
 
@@ -1833,21 +1834,49 @@
 
             function startBarcodeLoop(videoEl) {
                 stopBarcodeLoop();
-                if (!('BarcodeDetector' in window)) return;
-                try {
-                    const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-                    detectorTimer = setInterval(async () => {
-                        if (!cameraStream || videoEl.readyState < 2) return;
+
+                const hasNativeDetector = 'BarcodeDetector' in window;
+                let nativeDetector = null;
+                if (hasNativeDetector) {
+                    try {
+                        nativeDetector = new window.BarcodeDetector({ formats: ['qr_code'] });
+                    } catch (e) {
+                        nativeDetector = null;
+                    }
+                }
+
+                const scanCanvas = document.createElement('canvas');
+                const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+
+                detectorTimer = setInterval(async () => {
+                    if (!cameraStream || videoEl.readyState < 2) return;
+
+                    if (nativeDetector) {
                         try {
-                            const found = await detector.detect(videoEl);
+                            const found = await nativeDetector.detect(videoEl);
                             if (found && found.length > 0 && found[0].rawValue) {
                                 const decoded = found[0].rawValue;
                                 stopCameraStream();
                                 validateScannedQR(decoded);
+                                return;
                             }
                         } catch (e) {}
-                    }, 400);
-                } catch (err) {}
+                    }
+
+                    if (typeof window.jsQR === 'function' && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) {
+                        scanCanvas.width = videoEl.videoWidth;
+                        scanCanvas.height = videoEl.videoHeight;
+                        scanCtx.drawImage(videoEl, 0, 0, scanCanvas.width, scanCanvas.height);
+                        const imageData = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+                        const code = window.jsQR(imageData.data, imageData.width, imageData.height, {
+                            inversionAttempts: 'attemptBoth'
+                        });
+                        if (code && code.data) {
+                            stopCameraStream();
+                            validateScannedQR(code.data);
+                        }
+                    }
+                }, 300);
             }
 
             function stopBarcodeLoop() {

@@ -833,11 +833,17 @@
                                 <label class="form-label" for="inp-reg-career">Carrera *</label>
                                 <select id="inp-reg-career" class="form-input" required>
                                     <option value="">Selecciona...</option>
-                                    <option value="Administración">Administración</option>
+                                    <option value="AdministraciónE">Administración de Empresas</option>
+                                    <option value="AdministraciónP">Administración de Personal</option>
+                                    <option value="AdministraciónT">Administración Tributaria</option>
+                                    <option value="Comercio">Comercio Exterior</option>
+                                    <option value="Higiene">Higiene y Seguridad Industrial</option>
                                     <option value="Informática">Informática</option>
-                                    <option value="Contaduría">Contaduría</option>
-                                    <option value="Mercadeo">Mercadeo</option>
-                                    <option value="Logística Industrial">Logística Industrial</option>
+                                    <option value="Logistica">Logistica Industrial</option>
+                                    <option value="Publicidad">Publicidad y Mercadeo</option>
+                                    <option value="Sistemas">Sistemas de Mantenimiento</option>
+                                    <option value="TecnologiaI">Tecnologia Instrumentista</option>
+                                    <option value="TecnologiaGP">Tecnologia de Gas o Petroleo</option>
                                 </select>
                             </div>
                         </div>
@@ -1130,6 +1136,7 @@
                                 <tr>
                                     <th>Nombre</th>
                                     <th>Cédula</th>
+                                    <th>Carrera</th>
                                     <th>Intentos</th>
                                     <th>Estado</th>
                                     <th>Acción</th>
@@ -1277,62 +1284,78 @@
                 });
             }
 
-            async function deleteStudentByEmail(email) {
-                const target = usersList.find(u => u.email === email);
-                if (!target) return;
+            async function saveUsedEmptyQrToCloud(code, record) {
+    if (typeof db === 'undefined' || !db || !code) return;
+    await db.ref('conexionu/usedEmptyQRs/' + code).set(record);
+}
 
-                if (!window.confirm('¿Eliminar a "' + target.name + '"?')) return;
+async function deleteStudentByEmail(email) {
+    const target = usersList.find(u => u.email === email);
+    if (!target) return;
 
-                if (target.redeemedQR) {
-                    const qrItem = qrRegistry.find(q => q.qrId === target.redeemedQR);
-                    if (qrItem) {
-                        qrItem.redeemed = false;
-                        qrItem.redeemedBy = null;
-                        await saveQrToCloud(qrItem);
-                    }
-                }
+    if (!window.confirm('¿Eliminar a "' + target.name + '"?')) return;
 
-                const key = target.key || emailToKey(target.email);
-                usersList = usersList.filter(u => u.email !== email);
-                if (sessionData && sessionData.role === 'student' && sessionData.email === email) {
-                    sessionData = null;
-                }
-                saveAppState();
-                await db.ref('conexionu/users/' + key).remove();
-                renderUI();
-                showToast('Estudiante eliminado correctamente.');
+    if (target.redeemedQR) {
+        const qrItem = qrRegistry.find(q => q.qrId === target.redeemedQR);
+        if (qrItem) {
+            qrItem.redeemed = false;
+            qrItem.redeemedBy = null;
+            await saveQrToCloud(qrItem);
+        }
+    }
+
+    // Nota: intencionalmente NO liberamos los QR de intento (usedEmptyQRs)
+    // para impedir que el mismo QR físico vuelva a usarse en el campus.
+    const key = target.key || emailToKey(target.email);
+    usersList = usersList.filter(u => u.email !== email);
+    if (sessionData && sessionData.role === 'student' && sessionData.email === email) {
+        sessionData = null;
+    }
+    saveAppState();
+    await db.ref('conexionu/users/' + key).remove();
+    renderUI();
+    showToast('Estudiante eliminado correctamente.');
+}
+
+function initFirebaseListeners() {
+    db.ref('conexionu/qrRegistry').on('value', (snap) => {
+        const val = snap.val();
+        if (!val) return;
+        qrRegistry = qrRegistry.map(defItem => val[defItem.qrId] ? {
+            qrId: defItem.qrId,
+            num: defItem.num,
+            redeemed: Boolean(val[defItem.qrId].redeemed),
+            redeemedBy: val[defItem.qrId].redeemedBy || null
+        } : defItem);
+        appState.qrRegistry = qrRegistry;
+        saveAppState();
+        renderUI();
+    });
+
+    db.ref('conexionu/usedEmptyQRs').on('value', (snap) => {
+        const val = snap.val();
+        appState.usedEmptyQRs = sanitizeUsedEmptyQRs(val || {});
+        saveAppState();
+        renderUI();
+    });
+
+    db.ref('conexionu/users').on('value', (snap) => {
+        const val = snap.val();
+        usersList = val ? Object.keys(val).map(k => normalizeStudent(val[k], k)) : [];
+        appState.users = usersList;
+
+        if (sessionData && sessionData.role === 'student') {
+            const stillExists = usersList.some(u => u.email === sessionData.email);
+            if (!stillExists) {
+                sessionData = null;
+                showToast('Tu cuenta fue eliminada por un administrador.');
             }
+        }
 
-            function initFirebaseListeners() {
-                db.ref('conexionu/qrRegistry').on('value', (snap) => {
-                    const val = snap.val();
-                    if (!val) return;
-                    qrRegistry = qrRegistry.map(defItem => val[defItem.qrId] ? {
-                        qrId: defItem.qrId,
-                        num: defItem.num,
-                        redeemed: Boolean(val[defItem.qrId].redeemed),
-                        redeemedBy: val[defItem.qrId].redeemedBy || null
-                    } : defItem);
-                    saveAppState();
-                    renderUI();
-                });
-
-                db.ref('conexionu/users').on('value', (snap) => {
-                    const val = snap.val();
-                    usersList = val ? Object.keys(val).map(k => normalizeStudent(val[k], k)) : [];
-
-                    if (sessionData && sessionData.role === 'student') {
-                        const stillExists = usersList.some(u => u.email === sessionData.email);
-                        if (!stillExists) {
-                            sessionData = null;
-                            showToast('Tu cuenta fue eliminada por un administrador.');
-                        }
-                    }
-
-                    saveAppState();
-                    renderUI();
-                });
-            }
+        saveAppState();
+        renderUI();
+    });
+}
 
             function buildDefaultRegistry() {
                 const arr = [];
@@ -1357,6 +1380,50 @@
             let activeGeneratedCode = 'CU-VERDADERO-01';
             let cameraStream = null;
             let detectorTimer = null;
+
+            const EMPTY_QR_REGEX = /^CU-INTENTO-(0[1-9]|[12][0-9]|3[0-5])$/;
+
+            let appState = {
+            users: [],
+            qrRegistry: [],
+            usedEmptyQRs: {},
+            finalists: [],
+            winner: null
+            };
+
+            function sanitizeUsedEmptyQRs(raw) {
+            if (!raw || typeof raw !== "object") return {};
+            const result = {};
+            for (const [key, val] of Object.entries(raw)) {
+                const code = String(key || "").trim().toUpperCase();
+                if (EMPTY_QR_REGEX.test(code) && val) {
+                result[code] = val;
+                }
+            }
+            return result;
+            }
+
+            function applyLoadedState(data = {}) {
+            appState.users = Array.isArray(data.users) ? data.users : [];
+            appState.qrRegistry = Array.isArray(data.qrRegistry) ? data.qrRegistry : [];
+            appState.usedEmptyQRs = sanitizeUsedEmptyQRs(data.usedEmptyQRs);
+            appState.finalists = Array.isArray(data.finalists) ? data.finalists : [];
+            appState.winner = data.winner || null;
+
+            // Sincroniza también las variables globales si tu código las lee directamente
+            usersList = appState.users;
+            qrRegistry = appState.qrRegistry;
+            }
+
+            function buildSerializableState() {
+            return {
+                users: appState.users,
+                qrRegistry: appState.qrRegistry,
+                usedEmptyQRs: appState.usedEmptyQRs,
+                finalists: appState.finalists,
+                winner: appState.winner
+            };
+            }
 
             function loadAppState() {
                 try {
@@ -1662,121 +1729,142 @@
                6. VALIDACIÓN DE QR Y SINCRONIZACIÓN CON FIREBASE
             ===================================================================== */
             async function validateScannedQR(rawText) {
-                const student = getLoggedStudent();
-                if (!student) {
-                    showModal('🔒', 'Acceso Requerido', 'Inicia Sesión', 'Debes iniciar sesión con tu cuenta estudiantil antes de escanear un código QR.');
-                    return;
-                }
+    const student = getLoggedStudent();
+    if (!student) {
+        showModal('🔒', 'Acceso Requerido', 'Inicia Sesión', 'Debes iniciar sesión con tu cuenta estudiantil antes de escanear un código QR.');
+        return;
+    }
 
-                if (student.isFinalist) {
-                    showModal('🏆', 'Escáner Bloqueado', 'Ya Clasificaste', 'Ya encontraste tu QR verdadero (' + student.ticket + '). Tu escáner está bloqueado.');
-                    return;
-                }
+    if (student.isFinalist) {
+        showModal('🏆', 'Escáner Bloqueado', 'Ya Clasificaste', 'Ya encontraste tu QR verdadero (' + student.ticket + '). Tu escáner está bloqueado.');
+        return;
+    }
 
-                if (student.attemptsLeft <= 0) {
-                    showModal('⛔', 'Sin Oportunidades', '0 / 3 Intentos', 'Has agotado tus 3 oportunidades de escaneo.');
-                    return;
-                }
+    if (student.attemptsLeft <= 0) {
+        showModal('⛔', 'Sin Oportunidades', '0 / 3 Intentos', 'Has agotado tus 3 oportunidades de escaneo.');
+        return;
+    }
 
-                const code = String(rawText || '').trim().toUpperCase();
-                const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const code = String(rawText || '').trim().toUpperCase();
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-                const trueEntry = qrRegistry.find(item => item.qrId === code);
-                if (trueEntry) {
-                    if (trueEntry.redeemed) {
-                        const holder = trueEntry.redeemedBy ? trueEntry.redeemedBy.name : 'otro estudiante';
-                        showModal(
-                            '🚫',
-                            'Código Invalidado',
-                            'Este QR ya fue canjeado',
-                            'El identificador ' + code + ' ya fue reclamado anteriormente por ' + holder + '. No se descontó tu oportunidad; busca otro QR en el campus.'
-                        );
-                        return;
-                    }
+    const trueEntry = qrRegistry.find(item => item.qrId === code);
+    if (trueEntry) {
+        if (trueEntry.redeemed) {
+            const holder = trueEntry.redeemedBy ? trueEntry.redeemedBy.name : 'otro estudiante';
+            showModal(
+                '🚫',
+                'Código Invalidado',
+                'Este QR ya fue canjeado',
+                'El identificador ' + code + ' ya fue reclamado anteriormente por ' + holder + '. No se descontó tu oportunidad; busca otro QR en el campus.'
+            );
+            return;
+        }
 
-                    const claimedTotal = qrRegistry.filter(q => q.redeemed).length;
-                    const ticketCode = '#CU-' + String(claimedTotal + 1).padStart(2, '0');
+        const claimedTotal = qrRegistry.filter(q => q.redeemed).length;
+        const ticketCode = '#CU-' + String(claimedTotal + 1).padStart(2, '0');
 
-                    trueEntry.redeemed = true;
-                    trueEntry.redeemedBy = {
-                        ticket: ticketCode,
-                        name: student.name,
-                        cedula: student.cedula,
-                        career: student.career,
-                        time: nowTime
-                    };
+        trueEntry.redeemed = true;
+        trueEntry.redeemedBy = {
+            ticket: ticketCode,
+            name: student.name,
+            cedula: student.cedula,
+            career: student.career,
+            time: nowTime
+        };
 
-                    student.attemptsLeft -= 1;
-                    student.isFinalist = true;
-                    student.ticket = ticketCode;
-                    student.redeemedQR = code;
-                    student.scannedCodes.push(code);
-                    student.history.unshift({
-                        type: 'win',
-                        code: code,
-                        title: '¡QR Verdadero! Ticket ' + ticketCode,
-                        desc: 'Clasificado por 1 Beca del 50%. Escáner bloqueado.',
-                        time: nowTime
-                    });
+        student.attemptsLeft -= 1;
+        student.isFinalist = true;
+        student.ticket = ticketCode;
+        student.redeemedQR = code;
+        student.scannedCodes.push(code);
+        student.history.unshift({
+            type: 'win',
+            code: code,
+            title: '¡QR Verdadero! Ticket ' + ticketCode,
+            desc: 'Clasificado por 1 Beca del 50%. Escáner bloqueado.',
+            time: nowTime
+        });
 
-                    saveAppState();
-                    await Promise.all([saveQrToCloud(trueEntry), saveStudentToCloud(student)]);
-                    renderUI();
-                    showModal(
-                        '🎉',
-                        '¡QR Verdadero Canjeado!',
-                        'Ticket Oficial ' + ticketCode,
-                        '¡Felicidades ' + student.name + '! Canjeaste el código único ' + code + ' y clasificaste al sorteo por 1 Beca del 50%. Tu escáner queda bloqueado.'
-                    );
-                    return;
-                }
+        saveAppState();
+        await Promise.all([saveQrToCloud(trueEntry), saveStudentToCloud(student)]);
+        renderUI();
+        showModal(
+            '🎉',
+            '¡QR Verdadero Canjeado!',
+            'Ticket Oficial ' + ticketCode,
+            '¡Felicidades ' + student.name + '! Canjeaste el código único ' + code + ' y clasificaste al sorteo por 1 Beca del 50%. Tu escáner queda bloqueado.'
+        );
+        return;
+    }
 
-                const isEmptyQR = /^CU-INTENTO-(0[1-9]|[12][0-9]|3[0-5])$/.test(code);
-                if (isEmptyQR) {
-                    if (student.scannedCodes.includes(code)) {
-                        showToast('Ya habías escaneado este mismo QR (' + code + '). Busca uno diferente.');
-                        return;
-                    }
+    const isEmptyQR = EMPTY_QR_REGEX.test(code);
+    if (isEmptyQR) {
+        appState.usedEmptyQRs = sanitizeUsedEmptyQRs(appState.usedEmptyQRs);
+        const usedRecord = appState.usedEmptyQRs[code];
 
-                    student.attemptsLeft -= 1;
-                    student.scannedCodes.push(code);
-                    student.history.unshift({
-                        type: 'empty',
-                        code: code,
-                        title: 'Sigue intentándolo (Sin premio)',
-                        desc: 'Código ' + code + ' • Te quedan ' + student.attemptsLeft + ' de 3 intentos.',
-                        time: nowTime
-                    });
+        if (usedRecord) {
+            const holderName = usedRecord.usedByName || usedRecord.usedBy || 'otro participante';
+            showModal(
+                '🚫',
+                'Código Invalidado',
+                'Este QR de intento ya fue usado',
+                'El código ' + code + ' ya fue escaneado anteriormente por ' + holderName + '. No se descontó tu oportunidad; busca otro QR en el campus.'
+            );
+            return;
+        }
 
-                    saveAppState();
-                    await saveStudentToCloud(student);
-                    renderUI();
+        student.attemptsLeft -= 1;
+        student.scannedCodes.push(code);
+        student.history.unshift({
+            type: 'empty',
+            code: code,
+            title: 'Sigue intentándolo (Sin premio)',
+            desc: 'Código ' + code + ' • Te quedan ' + student.attemptsLeft + ' de 3 intentos.',
+            time: nowTime
+        });
 
-                    if (student.attemptsLeft > 0) {
-                        showModal(
-                            '🔄',
-                            'QR Válido • Sin Premio',
-                            '¡Sigue intentándolo!',
-                            'Este código (' + code + ') pertenece a los 35 QR sin premio. Te quedan ' + student.attemptsLeft + ' de 3 oportunidades.'
-                        );
-                    } else {
-                        showModal(
-                            '🔒',
-                            '0 / 3 Oportunidades',
-                            '¡Sigue intentándolo! (Intentos Agotados)',
-                            'Has utilizado tus 3 oportunidades máximas. Tu escáner ha quedado bloqueado.'
-                        );
-                    }
-                    return;
-                }
+        appState.usedEmptyQRs[code] = {
+            usedBy: student.cedula || student.name || 'estudiante',
+            usedByName: student.name || 'estudiante',
+            time: nowTime,
+            usedAt: Date.now()
+        };
 
-                showModal(
-                    '⚠️',
-                    'QR No Reconocido',
-                    'Código Inválido',
-                    'Este código QR no fue generado por Conexión U. Busca los códigos oficiales escondidos en la institución.'
-                );
-            }
+        saveAppState();
+        await Promise.all([
+            saveStudentToCloud(student),
+            typeof saveUsedEmptyQrToCloud === 'function'
+                ? saveUsedEmptyQrToCloud(code, appState.usedEmptyQRs[code])
+                : Promise.resolve()
+        ]);
+        renderUI();
+
+        if (student.attemptsLeft > 0) {
+            showModal(
+                '🔄',
+                'QR Válido • Sin Premio',
+                '¡Sigue intentándolo!',
+                'Este código (' + code + ') pertenece a los 35 QR sin premio y quedó bloqueado tras este escaneo. Te quedan ' + student.attemptsLeft + ' de 3 oportunidades.'
+            );
+        } else {
+            showModal(
+                '🔒',
+                '0 / 3 Oportunidades',
+                '¡Sigue intentándolo! (Intentos Agotados)',
+                'Has utilizado tus 3 oportunidades máximas. Tu escáner ha quedado bloqueado.'
+            );
+        }
+        return;
+    }
+
+    showModal(
+        '⚠️',
+        'QR No Reconocido',
+        'Código Inválido',
+        'Este código QR no fue generado por Conexión U. Busca los códigos oficiales escondidos en la institución.'
+    );
+}
 
             /* =====================================================================
                7. CÁMARA ÓPTICA
@@ -2199,15 +2287,17 @@
                 if (uCount) uCount.textContent = usersList.length;
                 if (uTbody) {
                     if (usersList.length === 0) {
-                        uTbody.innerHTML = '<tr><td colspan="5" style="color:#64748B;">No hay estudiantes registrados todavía.</td></tr>';
+                        uTbody.innerHTML = '<tr><td colspan="6" style="color:#64748B;">No hay estudiantes registrados todavía.</td></tr>';
                     } else {
                         uTbody.innerHTML = usersList.map(u => {
                             const stBadge = u.isFinalist
                                 ? '<span class="badge badge-green">Finalista ' + u.ticket + '</span>'
                                 : (u.attemptsLeft === 0 ? '<span class="badge badge-red">0/3</span>' : '<span class="badge badge-cyan">Activo</span>');
+                            const careerText = u.career ? u.career : 'No especificada';
                             return '<tr>' +
                                 '<td><strong>' + u.name + '</strong><br><span style="font-size:0.72rem; color:#64748B;">' + u.email + '</span></td>' +
                                 '<td style="font-family:monospace; font-size:0.78rem;">' + u.cedula + '</td>' +
+                                '<td style="font-size:0.8rem; color:#334155;">' + careerText + '</td>' +
                                 '<td style="font-weight:700;">' + u.attemptsLeft + ' / 3</td>' +
                                 '<td>' + stBadge + '</td>' +
                                 '<td><button type="button" class="btn btn-danger-soft" style="padding:5px 10px; font-size:0.74rem;" data-delete-user="' + u.email + '">🗑 Eliminar</button></td>' +
@@ -2309,6 +2399,8 @@
                         runScholarshipRaffle();
                     } else if (act === 'admin-reset') {
                         qrRegistry = buildDefaultRegistry();
+                        appState.qrRegistry = qrRegistry;
+                        appState.usedEmptyQRs = {};
                         usersList.forEach(u => {
                             u.attemptsLeft = MAX_ATTEMPTS;
                             u.isFinalist = false;
@@ -2322,7 +2414,8 @@
                         saveAppState();
                         await Promise.all([
                             ...qrRegistry.map(q => saveQrToCloud(q)),
-                            ...usersList.map(u => saveStudentToCloud(u))
+                            ...usersList.map(u => saveStudentToCloud(u)),
+                            db.ref('conexionu/usedEmptyQRs').remove()
                         ]);
                         renderUI();
                         showToast('Sistema reiniciado a estado inicial.');
